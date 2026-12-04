@@ -1,4 +1,7 @@
-# Acuerdos del equipo: Entrega 2 (Gestión Deportiva + Gestión de Competencias)
+# Acuerdos del equipo: Entregas 2 y 3 (Gestión Deportiva, Competencias, Escenarios y Chat)
+
+> **ENTREGA 3 (vigente): sustentación por equipos e individual el miércoles 09/12/2026.** Lo nuevo está en la **Parte II (secciones 14 a 22)**, al final de este archivo. La **Parte I (secciones 1 a 13)** es el contrato de la Entrega 2: **sigue vigente** porque ese código vive en `main` y lo nuevo se apoya en él. Cuando la Parte II cambia algo de la Parte I (por ejemplo, el dueño de `escenario`), gana la Parte II.
+> Reparto de la Entrega 3: **A Nicolás = Pagos** (GC-10, GC-11, GE-04) · **B Adrián = Sockets y escenarios** (GC-09, GE-01, GE-02, GE-03) · **C Andrei = Chat** (registro hincha/jugador, GH-01, GE-05, GC-08). El Anexo 5 (IA) no se hace.
 
 > **Este archivo es el contrato del equipo.** Va en la raíz del repo del nuevo microservicio `ms-gestion-deportiva` y una copia en la raíz de `frontend-app`. Mientras ese repo se crea, vive en la raíz de `ProyectoDesarrolloBackend`.
 > Cualquier persona o asistente de IA que trabaje en esta entrega debe leerlo completo antes de escribir código.
@@ -27,11 +30,11 @@ Si eres una IA (Claude, ChatGPT, Copilot, Cursor, etc.) ayudando a un miembro de
 
 ## 1. Quién es quién
 
-**Fecha de entrega:  **A** | **Nicolás** (`nico` en los commits) | HU-GD-01, HU-GD-02, HU-GD-03, HU-GC-01, HU-GC-02 | Fase 0 (esqueleto Nest y base del front), correo (`ms-notifications`), escenario mínimo |lunes 24/11/2026.**
+**Fecha de entrega (Entrega 2): lunes 24/11/2026.** *(Reparto de la Entrega 3: sección 14.1.)*
 
 | Persona | Nombre | Historias de usuario | Extra |
 |---|---|---|---|
-|
+| **A** | **Nicolás** (`nico` en los commits) | HU-GD-01, HU-GD-02, HU-GD-03, HU-GC-01, HU-GC-02 | Fase 0 (esqueleto Nest y base del front), correo (`ms-notifications`), escenario mínimo |
 | **B** | **Adrián** (GitHub `AdrianSanpedroDev`) | HU-GD-04, HU-GD-05, HU-GD-06, HU-GC-06, HU-GC-07 | Crea el repo `ms-gestion-deportiva` |
 | **C** | **Andrei** (GitHub `Kippie01PW`) | HU-GD-07, HU-GD-08, HU-GC-03, HU-GC-04, HU-GC-05, HU-GC-08 | Endpoint de validación de permisos en `ms_security` (propuesto) |
 
@@ -76,7 +79,7 @@ Según el diagrama de clases del equipo: **rojo = solo backend (se prueba en Pos
 
 Aunque una entidad sea "Solo Postman", el front **sí puede consumir sus GET** para llenar listas desplegables (ej.: elegir el deporte al crear un torneo, o la habilidad al asignarla).
 
-**Fuera de esta entrega** (entrega 3): `Aficionado`, `AficionadoEquipo`, `Boleto`, `Localidad`, `Apuesta`, `MetodoPago`, `MetodoPagoAficionado`, `PosicionEspacial`, `Pelota`, `EscenarioTorneo` y el CRUD de `Escenario`. No se crean ahora (salvo lo que dice la sección 6.9 sobre `escenario`).
+**Fuera de la Entrega 2** (son de la Entrega 3, ver Parte II): `Aficionado`, `AficionadoEquipo`, `Boleto`, `Localidad`, `Apuesta`, `MetodoPago`, `MetodoPagoAficionado`, `PosicionEspacial`, `Pelota`, `EscenarioTorneo` y el CRUD de `Escenario`. El alcance de la Entrega 3 está en la sección 14.2.
 
 ---
 
@@ -163,7 +166,8 @@ torneo/
 | Carpeta / archivo | Dueño | Quién más puede tocarlo |
 |---|---|---|
 | `src/common/**`, `main.ts`, `app.module.ts`, `typeorm.config.ts` | A | Nadie, salvo acuerdo |
-| `src/deporte/**`, `equipo/**`, `torneo/**`, `escenario/**` | A | Nadie |
+| `src/deporte/**`, `equipo/**`, `torneo/**` | A | Nadie |
+| `src/escenario/**` | **B desde la Entrega 3** (antes A, ver 15.2) | Nadie |
 | `src/jugador/**`, `habilidad/**`, `partido/**` | B | Nadie |
 | `src/habilidad-jugador/**`, `perfil/**`, `fase/**`, `desarrollo/**` | C | Nadie |
 | `src/migrations/<timestamp>-<Letra><Nombre>.ts` | La persona de la letra | Nadie (una migración que ya está en `main` no se edita: se crea otra) |
@@ -526,6 +530,8 @@ UNIQUE (`habilidad_id`, `jugador_id`). Retirar = borrar la fila. La habilidad si
 - Se puede eliminar solo si **no tiene fases ni inscripciones** (los partidos cuelgan de las fases).
 
 ### 6.9 `escenario` (A): solo lo mínimo
+
+> **Entrega 3:** la tabla pasa a **B**, que le agrega columnas y hace su CRUD (secciones 15.2 y 17.1).
 
 El CRUD de escenarios es del Anexo 4 (entrega 3). En esta entrega solo existe la tabla para que un partido pueda tener escenario (HU-GC-06: *"cuando corresponda"*). Los registros se insertan a mano con SQL.
 
@@ -920,6 +926,8 @@ Errores: no existe → 404 · asociación repetida → 409 `ALREADY_EXISTS` · e
 | GET | `/api/escenarios` | 200 `EscenarioResumen[]` |
 
 Lo usa B para la lista desplegable del formulario de partido.
+
+> **Entrega 3:** esta ruta pasa a B y se amplía con el CRUD completo (17.1). La respuesta sigue trayendo `id` y `nombre`, así que el front de la Entrega 2 no se rompe.
 
 ### 9.5 Torneos: A (`TorneoController`) · HU-GC-01
 
@@ -1522,6 +1530,7 @@ Se levantan los cinco procesos:
 | 18/11/2026 | Ajuste a lo que ya existe: NestJS + TypeORM con migraciones (guías del curso), herencia de `Fase` en una sola tabla, formato de error y `errorCase` de `ms_security`, `SecurityGuard` de la guía 5 + endpoint de validación en `ms_security`, correo por `ms-notifications`, estructura real del front, Git sin `develop`. **TypeORM confirmado (18/11)** | Adrián |
 | 18/11/2026 | A = Nicolás, B = Adrián, C = Andrei · Adrián crea el repo · entrega el 24/11 · calendario propuesto | Adrián |
 | 21/11/2026 | 5.5: las columnas DATETIME se tipan como `Date` y `aFechaHoraIso` acepta `Date \| string`. Nueva sección 13 con lo que el código de B ya usa (archivos de `common/` y enums con nombre, configuración de `app.module.ts` y `main.ts`, reglas sobre las entidades de B) | Adrián |
+| 04/12/2026 | **Entrega 3:** Parte II (secciones 14 a 22). Reparto A = Pagos, B = Sockets y escenarios, C = Chat. `escenario` pasa de A a B. Chat y docker-compose dentro de `ms-gestion-deportiva`. **Propuesta: la validan A y C antes del merge** | Adrián |
 
 ---
 
@@ -1590,3 +1599,720 @@ Las entidades de B son `Jugador`, `EquipoJugador`, `Habilidad`, `Partido` y `Ano
 ### 13.4 Migraciones
 
 El orden es el de 6.15. `BJugadoresHabilidades` se genera **después** de que `AInicial` esté en `main`, y `BPartidosAnotaciones` después de `CFasesHabilidadJugador`.
+
+---
+---
+
+# PARTE II: ENTREGA 3 (sustentación el miércoles 09/12/2026)
+
+> Todo lo de la Parte I sigue valiendo (capas, formato de error, `ErrorCase`, fechas, `SecurityGuard`, reglas de dueños, Git). Aquí solo va **lo nuevo** y lo que **cambia**.
+> **Estado de esta Parte II: propuesta de Adrián (04/12). A y C la revisan y se ajusta antes de empezar la Fase 0 (sección 22).**
+
+## 14. Alcance, reparto y estructura
+
+### 14.1 Quién es quién
+
+| Persona | Nombre | Bloque | Historias de usuario | Interfaz |
+|---|---|---|---|---|
+| **A** | **Nicolás** | **Pagos** | HU-GC-10 métodos de pago · HU-GC-11 apuestas · HU-GE-04 venta de entradas (ePayco) | GC-10 solo Postman · GC-11 y GE-04 con interfaz |
+| **B** | **Adrián** | **Sockets y escenarios** | HU-GC-09 seguimiento del partido (pizarra) · HU-GE-01 escenarios · HU-GE-02 escenario↔torneo · HU-GE-03 localidades | GC-09 con interfaz · GE-01, GE-02 y GE-03 solo Postman |
+| **C** | **Andrei** | **Chat** | Registro y perfiles hincha/jugador · HU-GH-01 chat individual · HU-GE-05 equipos de interés · HU-GC-08 desarrollo del torneo (ya existe: verificar) | Todas con interfaz |
+| **Por asignar** | | **Docker** | `Dockerfile` de cada repo + `docker-compose.yml` en este repo (sección 21) | — |
+
+**Dependencias (qué hacer primero):**
+- `aficionado` (C) lo necesitan GE-05 (C) y GC-10, GC-11 y GE-04 (A) → la migración de C va primero.
+- `localidad` y el CRUD de escenarios (B) los necesita GE-04 (A) → B hace GE-01 y GE-03 antes que GC-09.
+- GC-11 y GE-04 dependen de GC-10 (A).
+- Los sockets de B y de C dependen del ajuste del guard (18.3).
+
+### 14.2 Alcance
+
+| HU | Nombre | Entidades | Interfaz | Dueño |
+|---|---|---|---|---|
+| — | Registro y perfiles hincha / jugador | `Aficionado` (+ enlace `jugador.usuario_id`) | ✅ | C (+ B el endpoint del perfil de jugador) |
+| GH-01 | Chat individual | `Conversacion`, `Mensaje` | ✅ (sockets) | C |
+| GE-05 | Equipos de interés | `AficionadoEquipo` | ✅ | C |
+| GC-08 | Desarrollo del torneo | (consulta, ya existe) | ✅ | C |
+| GC-09 | Seguimiento del partido | `Pelota`, `PosicionEspacial` | ✅ (sockets + script Python) | B |
+| GE-01 | Escenarios | `Escenario` (padre-hijo) | ❌ Solo Postman | B |
+| GE-02 | Escenarios ↔ torneos | `EscenarioTorneo` | ❌ Solo Postman | B |
+| GE-03 | Localidades | `Localidad` | ❌ Solo Postman | B |
+| GC-10 | Métodos de pago | `MetodoPago`, `MetodoPagoAficionado` | ❌ Solo Postman | A |
+| GC-11 | Apuestas | `CuotaPartido`, `Apuesta` | ✅ | A |
+| GE-04 | Venta de entradas | `Boleto` | ✅ (ePayco) | A |
+
+**No se hace:** Anexo 5 (IA generativa). **Además se entrega:** todo en Docker (21), un video en inglés sobre la arquitectura y un video tutorial de venta en el que aparecen los tres (22).
+
+### 14.3 Carpetas y dueños nuevos
+
+**Backend (`ms-gestion-deportiva/src/`):**
+
+```
+├── escenario/       ← B   Escenario (padre-hijo), EscenarioTorneo, Localidad          (antes de A)
+├── seguimiento/     ← B   Pelota, PosicionEspacial, SeguimientoGateway (/seguimiento)
+├── jugador/         ← B   + endpoint POST /api/jugadores/mi-perfil (17.6)
+├── aficionado/      ← C   Aficionado (perfil hincha), AficionadoEquipo, consulta de perfiles
+├── chat/            ← C   Conversacion, Mensaje, ChatGateway (/chat)
+├── pago/            ← A   MetodoPago, MetodoPagoAficionado
+├── apuesta/         ← A   CuotaPartido, Apuesta, liquidación
+├── boleto/          ← A   Boleto, cliente y webhook de ePayco
+└── common/          ← A   + @UsuarioActual() y ajuste del guard para sockets (14.4 y 18.3)
+scripts/simulador_posiciones.py   ← B   script de Python que manda coordenadas (18.1)
+docker-compose.yml, Dockerfile    ← Por asignar (21)
+```
+
+Cada carpeta sigue la estructura de 4.1: module, controller, service, entities, dto, mappers y, si hay SQL especial, repositories. Los gateways de WebSocket son **otra puerta de entrada** como el controller: reciben y emiten eventos y **llaman al service**, sin lógica de negocio.
+
+**Frontend (`frontend-app/src/`):**
+
+| Ruta front | Pantalla | Dueño |
+|---|---|---|
+| `/registro` (ampliar la de la entrega 1) y `/mi-perfil` | Registro y completar el perfil hincha/jugador | C (la página de registro la hizo Adrián en la entrega 1: C la amplía avisándole) |
+| `/chat` | Chat de hinchas (mockup: lista, conversación, "Iniciar conversación" por correo) | C |
+| `/mis-equipos` | Equipos de interés del hincha | C |
+| `/partidos/:id/pizarra` | Pizarra del partido en tiempo real | B (enlace desde `/partidos/:id`) |
+| `/apuestas`, `/mis-apuestas` | Partidos para apostar y mis apuestas con su liquidación | A |
+| `/entradas`, `/mis-entradas`, `/pagos/respuesta` | Partidos con venta, compra por localidad, mis boletos y la página de vuelta de ePayco | A |
+
+- Servicios: `services/gestion/seguimientoService.js` (B), `aficionadoService.js` y `chatService.js` (C), `pagosService.js`, `apuestasService.js` y `boletosService.js` (A). El socket de cada uno va en su propio servicio (`io(VITE_GESTION_SOCKET_URL + '/seguimiento')`, `.../chat`).
+- **Fase 0 del front (A, archivos compartidos):** dependencia `socket.io-client`, `VITE_GESTION_SOCKET_URL` en `env.js`, rutas, menú (Inicio, Mis equipos, Competiciones, Mis entradas, Chat, Mi perfil) y recursos nuevos en `constants/permissions.js`.
+
+### 14.4 Usuario actual: `@UsuarioActual()` (en `common/seguridad/`, A)
+
+Las HU de hinchas trabajan sobre "**mis**" datos. El id y el correo del usuario se sacan del token:
+
+- El `SecurityGuard` ya le pregunta a `ms_security` si el token es válido y tiene permiso. **Si la respuesta es `allowed: true`**, decodifica el payload del JWT (sin volver a verificar la firma, porque `ms_security` acaba de validarlo) y guarda `request.usuario = { id: Number(sub), correo: email }`.
+- El decorador `@UsuarioActual()` lo entrega al controlador: `crear(@UsuarioActual() usuario: UsuarioToken, @Body() dto: ...)`. El controlador se lo pasa al service como un dato más. **El service nunca lee el request.**
+- Con `SEGURIDAD_HABILITADA=false` el guard deja pasar sin usuario: para probar en local se manda igual el token o se usa un usuario de prueba fijo del `.env` (`USUARIO_PRUEBA_ID`, `USUARIO_PRUEBA_CORREO`).
+- **Nunca** se recibe el id del aficionado en el body o en la URL para "mis" datos: siempre sale del token. Así nadie usa el método de pago ni las apuestas de otro.
+
+---
+
+## 15. Modelo de datos: perfiles, escenarios y seguimiento
+
+Las convenciones son las de la sección 6 (`snake_case`, `id` autoincremental, FK `NO ACTION`, enums como `VARCHAR`, `fecha_creacion` DATETIME).
+
+### 15.1 Usuario base con perfiles hincha y jugador (C, con una columna de B)
+
+El **Usuario base** vive en `ms_security` (correo, contraseña, roles). En `ms-gestion-deportiva` cada perfil es una tabla que apunta a ese usuario por `usuario_id`. **Se usa composición, no herencia de TypeORM**, porque una persona puede tener **los dos** perfiles a la vez (caso Dairo Moreno: jugador y también hincha del Once Caldas). Con herencia en una sola tabla, una fila solo podría ser de un tipo.
+
+```
+Usuario (ms_security) ──1:0..1── Aficionado (perfil hincha, C)
+          └───────────1:0..1── Jugador     (perfil jugador, B: columna usuario_id)
+```
+
+**`aficionado` (C)**
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `usuario_id` | INT | NOT NULL, UNIQUE (id del usuario en `ms_security`, sale del token) |
+| `correo` | VARCHAR(150) | NOT NULL, UNIQUE (el del token) |
+| `nombre` | VARCHAR(150) | NOT NULL |
+| `telefono` | VARCHAR(20) | NULL |
+| `activo` | BOOLEAN | NOT NULL, default `true` |
+| `fecha_creacion` | DATETIME | NOT NULL |
+
+**Cambio en `jugador` (B, migración B):** `usuario_id` INT NULL, UNIQUE. `NULL` = jugador creado por el administrador que no tiene cuenta. El correo de un jugador con cuenta se guarda en la columna `email` que ya existe.
+
+### 15.2 `escenario` (pasa de A a B)
+
+Columnas que ya existen: `nombre` (UNIQUE), `direccion`, `capacidad`, `escenario_padre_id` (FK a sí misma). La migración B agrega:
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `ciudad` | VARCHAR(100) | NULL |
+| `activo` | BOOLEAN | NOT NULL, default `true` |
+| `fecha_creacion` | DATETIME | NOT NULL, default `CURRENT_TIMESTAMP` (para las filas que ya existen) |
+
+Reglas (HU-GE-01):
+- **Padre-hijo** (coliseo múltiple → cancha de tenis, de baloncesto y de futsal): el padre debe existir y estar activo. Un escenario no puede ser su propio padre ni el hijo de uno de sus descendientes (sin ciclos) → `400 INVALID_OPERATION`.
+- La suma de la `capacidad` de los hijos no puede superar la del padre (si el padre tiene capacidad).
+- **Eliminar** solo si no tiene hijos, ni torneos (`escenario_torneo`), ni partidos, ni localidades → si no, `409 HAS_ASSOCIATIONS` con lo que lo impide. **Desactivar** siempre se puede.
+
+### 15.3 `escenario_torneo` (B)
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `escenario_id` | INT | NOT NULL, FK → `escenario.id` |
+| `torneo_id` | INT | NOT NULL, FK → `torneo.id` |
+| `fecha_asignacion` | DATETIME | NOT NULL |
+
+UNIQUE (`escenario_id`, `torneo_id`). El escenario debe estar activo. **Retirar** no se permite si hay partidos `PROGRAMADO` o `EN_JUEGO` del torneo en ese escenario → `409 HAS_ASSOCIATIONS`.
+**Regla nueva en partidos (B):** si el torneo tiene escenarios asignados, el escenario de un partido debe ser uno de ellos (o un hijo de uno de ellos).
+
+### 15.4 `localidad` (B)
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `escenario_id` | INT | NOT NULL, FK → `escenario.id` |
+| `nombre` | VARCHAR(60) | NOT NULL (Norte, Sur, VIP...) |
+| `capacidad` | INT | NOT NULL, > 0 |
+| `precio` | DECIMAL(12,2) | NOT NULL, ≥ 0 (pesos colombianos) |
+| `activo` | BOOLEAN | NOT NULL, default `true` |
+| `fecha_creacion` | DATETIME | NOT NULL |
+
+UNIQUE (`escenario_id`, `nombre`) → no hay dos localidades con el mismo nombre en un escenario. La suma de capacidades de las localidades no puede superar la `capacidad` del escenario (si la tiene). **Eliminar** solo si no tiene boletos (lee `Boleto` de A) → si no, `409`. Desactivar siempre se puede.
+
+### 15.5 `pelota` (B)
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `partido_id` | INT | NOT NULL, UNIQUE, FK → `partido.id` (una pelota por partido) |
+| `descripcion` | VARCHAR(100) | NULL (ej.: "Balón oficial Golty") |
+| `fecha_creacion` | DATETIME | NOT NULL |
+
+### 15.6 `posicion_espacial` (B)
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `partido_id` | INT | NOT NULL, FK → `partido.id` |
+| `tipo` | VARCHAR(10) | NOT NULL, enum `TipoPosicion`: `JUGADOR`, `PELOTA` |
+| `jugador_id` | INT | NULL, FK → `jugador.id` (obligatorio si `tipo = JUGADOR`) |
+| `pelota_id` | INT | NULL, FK → `pelota.id` (obligatorio si `tipo = PELOTA`) |
+| `x` | DECIMAL(5,2) | NOT NULL, de 0 a 100 (% del ancho del campo) |
+| `y` | DECIMAL(5,2) | NOT NULL, de 0 a 100 (% del alto del campo) |
+| `registrada_en` | DATETIME | NOT NULL |
+
+Índice (`partido_id`, `registrada_en`). Reglas:
+- Solo se registran posiciones en partidos `EN_JUEGO`.
+- El jugador debe tener **contrato activo** con el equipo local o el visitante (la misma regla de las anotaciones, 6.13). Si no, no se muestra en la pizarra.
+- La pelota debe ser la del partido.
+- Las posiciones **no se borran**: son el historial del seguimiento. Terminar el seguimiento no borra el partido, los jugadores ni la pelota.
+
+### 15.7 `aficionado_equipo` (C)
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `aficionado_id` | INT | NOT NULL, FK → `aficionado.id` |
+| `equipo_id` | INT | NOT NULL, FK → `equipo.id` |
+| `fecha_asociacion` | DATETIME | NOT NULL |
+
+UNIQUE (`aficionado_id`, `equipo_id`) → `409 ALREADY_EXISTS`. El equipo debe existir y estar activo. Retirar = borrar la fila (no toca al aficionado ni al equipo).
+
+### 15.8 `conversacion` y `mensaje` (C)
+
+**`conversacion`:** una sola por pareja. Se guarda la pareja **ordenada** (el id menor primero), así (5, 9) y (9, 5) son la misma fila.
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `usuario_menor_id` | INT | NOT NULL |
+| `usuario_menor_correo` | VARCHAR(150) | NOT NULL |
+| `usuario_mayor_id` | INT | NOT NULL |
+| `usuario_mayor_correo` | VARCHAR(150) | NOT NULL |
+| `fecha_creacion` | DATETIME | NOT NULL |
+| `fecha_ultimo_mensaje` | DATETIME | NULL (para ordenar la lista) |
+
+UNIQUE (`usuario_menor_id`, `usuario_mayor_id`). CHECK `usuario_menor_id < usuario_mayor_id` (nadie conversa consigo mismo).
+
+**`mensaje`:**
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `conversacion_id` | INT | NOT NULL, FK → `conversacion.id` |
+| `remitente_id` | INT | NOT NULL (id del usuario que lo envió, debe ser uno de los dos) |
+| `contenido` | VARCHAR(1000) | NOT NULL, sin mensajes vacíos ni con solo espacios (`@IsNotEmpty` + `trim` en el DTO y en el service) |
+| `fecha_envio` | DATETIME | NOT NULL |
+| `leido` | BOOLEAN | NOT NULL, default `false` |
+
+---
+
+## 16. Modelo de datos: pagos (A)
+
+### 16.1 `metodo_pago` (catálogo) y `metodo_pago_aficionado`
+
+**`metodo_pago`:** catálogo de tipos. La migración de A inserta las filas `TARJETA_CREDITO`, `TARJETA_DEBITO`, `PSE` y `NEQUI`.
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `codigo` | VARCHAR(30) | NOT NULL, UNIQUE |
+| `nombre` | VARCHAR(60) | NOT NULL |
+| `activo` | BOOLEAN | NOT NULL, default `true` |
+
+**`metodo_pago_aficionado`:**
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `aficionado_id` | INT | NOT NULL, FK → `aficionado.id` |
+| `metodo_pago_id` | INT | NOT NULL, FK → `metodo_pago.id` |
+| `alias` | VARCHAR(60) | NOT NULL (ej.: "Mi Visa") |
+| `titular` | VARCHAR(150) | NOT NULL |
+| `ultimos_digitos` | VARCHAR(4) | NULL. **Obligatorio en tarjetas** (solo 4 dígitos: **nunca se guarda el número completo ni el CVV**) |
+| `banco` | VARCHAR(60) | NULL. **Obligatorio en PSE** |
+| `telefono` | VARCHAR(20) | NULL. **Obligatorio en NEQUI** |
+| `activo` | BOOLEAN | NOT NULL, default `true` |
+| `fecha_creacion` | DATETIME | NOT NULL |
+
+- Los campos obligatorios según el tipo los valida el **service** → `400 INVALID_OPERATION`.
+- Solo el dueño ve, edita o usa su método. Si el id no es suyo → `404 NOT_FOUND`, para no revelar que existe.
+- **Eliminar** solo si no se usó en apuestas ni boletos. Si se usó → `409 HAS_ASSOCIATIONS` ("desactívelo"). Así las operaciones anteriores no se pierden.
+
+### 16.2 `cuota_partido`
+
+A no escribe en `partido` (es de B). Las cuotas y la apertura de apuestas van en una tabla propia de A:
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `partido_id` | INT | NOT NULL, UNIQUE, FK → `partido.id` |
+| `cuota_local` | DECIMAL(6,2) | NOT NULL, > 1 |
+| `cuota_empate` | DECIMAL(6,2) | NOT NULL, > 1 |
+| `cuota_visitante` | DECIMAL(6,2) | NOT NULL, > 1 |
+| `apuestas_abiertas` | BOOLEAN | NOT NULL, default `true` |
+
+Solo se crea o cambia mientras el partido esté `PROGRAMADO`. Cambiar la cuota **no** cambia las apuestas ya hechas.
+
+### 16.3 `apuesta`
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `aficionado_id` | INT | NOT NULL, FK → `aficionado.id` |
+| `partido_id` | INT | NOT NULL, FK → `partido.id` |
+| `metodo_pago_aficionado_id` | INT | NOT NULL, FK → `metodo_pago_aficionado.id` |
+| `seleccion` | VARCHAR(10) | NOT NULL, enum `SeleccionApuesta`: `LOCAL`, `EMPATE`, `VISITANTE` |
+| `valor` | DECIMAL(12,2) | NOT NULL, entre `APUESTA_MINIMA` y `APUESTA_MAXIMA` (`.env`, por defecto 1.000 y 1.000.000) |
+| `cuota` | DECIMAL(6,2) | NOT NULL. **Se copia de `cuota_partido` al apostar y no cambia nunca** |
+| `estado` | VARCHAR(12) | NOT NULL, enum `EstadoApuesta`: `PENDIENTE`, `GANADA`, `PERDIDA`, `ANULADA`, `CANCELADA` |
+| `valor_pagado` | DECIMAL(12,2) | NULL hasta liquidar |
+| `fecha_apuesta` | DATETIME | NOT NULL |
+| `fecha_liquidacion` | DATETIME | NULL. **Si tiene valor, la apuesta ya se liquidó** |
+
+Reglas:
+- **Apostar:** el partido está `PROGRAMADO`, su `fecha_hora` es posterior a ahora, tiene `cuota_partido` con `apuestas_abiertas = true`, y el método de pago es del aficionado y está activo. Si no → `400 INVALID_OPERATION` con el motivo.
+- **No se modifica.** Solo se puede **cancelar** (`CANCELADA`) mientras esté `PENDIENTE` y el partido no haya empezado.
+- **Liquidar** (`PENDIENTE` → final), solo con el partido `FINALIZADO` y con resultado, o `CANCELADO`:
+
+| Situación | Estado | `valor_pagado` |
+|---|---|---|
+| La selección coincide con el resultado (`marcador_local` vs `marcador_visitante`) | `GANADA` | `valor × cuota` (la cuota guardada) |
+| No coincide | `PERDIDA` | `0` |
+| Partido `CANCELADO` | `ANULADA` | `valor` (se devuelve) |
+
+- **Nunca se liquida dos veces:** solo se procesan las apuestas `PENDIENTE` y la actualización va en una transacción con `UPDATE ... WHERE id = ? AND estado = 'PENDIENTE'`. Si otra liquidación ya la tomó, no se toca.
+- Se notifica al aficionado al registrar y al liquidar (sección 20).
+
+### 16.4 `boleto`
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `aficionado_id` | INT | NOT NULL, FK → `aficionado.id` |
+| `partido_id` | INT | NOT NULL, FK → `partido.id` |
+| `localidad_id` | INT | NOT NULL, FK → `localidad.id` |
+| `metodo_pago_aficionado_id` | INT | NOT NULL, FK → `metodo_pago_aficionado.id` |
+| `valor` | DECIMAL(12,2) | NOT NULL (el `precio` de la localidad al comprar) |
+| `estado` | VARCHAR(15) | NOT NULL, enum `EstadoBoleto`: `PENDIENTE_PAGO`, `PAGADO`, `RECHAZADO` |
+| `referencia` | VARCHAR(40) | NOT NULL, UNIQUE (la factura que se le manda a ePayco: `BOL-{id}-{timestamp}`) |
+| `ref_payco` | VARCHAR(40) | NULL (la referencia que devuelve ePayco) |
+| `codigo_respuesta` | INT | NULL (`x_cod_response` de ePayco) |
+| `fecha_compra` | DATETIME | NOT NULL |
+| `fecha_pago` | DATETIME | NULL |
+
+Reglas:
+- **Venta habilitada:** el partido está `PROGRAMADO`, su `fecha_hora` es futura, tiene escenario y ese escenario tiene localidades activas.
+- La localidad debe ser **del escenario del partido** → si no, `400 INVALID_OPERATION`.
+- **Capacidad:** vendidos = boletos `PAGADO` + `PENDIENTE_PAGO` de esa localidad en ese partido. Si `vendidos ≥ capacidad` → `400 INVALID_OPERATION` ("localidad agotada"). El conteo y el `INSERT` van en una transacción que bloquea la fila de la localidad para lectura (`lock: { mode: 'pessimistic_write' }`), para que dos compras simultáneas no vendan el último puesto dos veces.
+- `RECHAZADO` libera el cupo.
+
+### 16.5 Migraciones de la Entrega 3
+
+| # | Migración | Dueño | Tablas |
+|---|---|---|---|
+| 5 | `C3PerfilesChat` | C | `aficionado`, `aficionado_equipo`, `conversacion`, `mensaje` |
+| 6 | `B3EscenariosSeguimiento` | B | cambios en `escenario` y `jugador`, `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial` |
+| 7 | `A3Pagos` | A | `metodo_pago` (con sus 4 filas), `metodo_pago_aficionado`, `cuota_partido`, `apuesta`, `boleto` |
+
+Van en ese orden porque A apunta a tablas de C (`aficionado`) y de B (`localidad`). Resultado: **14 + 13 = 27 tablas**. Las demás reglas de 6.15 se mantienen (`git pull` + `migration:run` antes de generar, revisar que el archivo toque solo tus tablas, no editar migraciones que ya están en `main`).
+
+---
+
+## 17. Endpoints nuevos
+
+Mismas convenciones de la sección 9: prefijo `/api`, cada fila es un permiso, `XxxRequest`/`XxxResponse` son DTO. **"Mis" rutas (`/api/mis-...`) toman al usuario del token (14.4).** Si el usuario no tiene el perfil que hace falta → `403 FORBIDDEN` ("complete su perfil de hincha").
+
+### 17.1 Escenarios: B (`EscenarioController`) · HU-GE-01 · Solo Postman
+
+| Método | Ruta | Body | Respuesta |
+|---|---|---|---|
+| POST | `/api/escenarios` | `EscenarioRequest` | 201 `EscenarioResponse` |
+| GET | `/api/escenarios?activo=&soloPrincipales=` | | 200 `EscenarioResponse[]` |
+| GET | `/api/escenarios/{id}` | | 200 `EscenarioResponse` (con `subescenarios`) |
+| GET | `/api/escenarios/{id}/subescenarios` | | 200 `EscenarioResponse[]` |
+| PUT | `/api/escenarios/{id}` | `EscenarioRequest` | 200 `EscenarioResponse` |
+| PATCH | `/api/escenarios/{id}/estado` | `{ "activo": false }` | 200 `EscenarioResponse` |
+| DELETE | `/api/escenarios/{id}` | | 204 / 409 `HAS_ASSOCIATIONS` |
+
+```json
+// EscenarioRequest
+{ "nombre": "Cancha de futsal (Coliseo Mayor)", "direccion": "Cra 23 # 70-50", "ciudad": "Manizales", "capacidad": 800, "escenarioPadreId": 1 }
+
+// EscenarioResponse
+{
+  "id": 4, "nombre": "Cancha de futsal (Coliseo Mayor)", "direccion": "Cra 23 # 70-50", "ciudad": "Manizales",
+  "capacidad": 800, "activo": true,
+  "escenarioPadre": { "id": 1, "nombre": "Coliseo Mayor" },
+  "subescenarios": [],
+  "fechaCreacion": "2026-12-05T10:00:00"
+}
+```
+
+### 17.2 Escenarios ↔ torneos: B (`EscenarioTorneoController`) · HU-GE-02 · Solo Postman
+
+| Método | Ruta | Body | Respuesta |
+|---|---|---|---|
+| POST | `/api/torneos/{torneoId}/escenarios` | `{ "escenarioId": 4 }` | 201 `EscenarioTorneoResponse` / 409 `ALREADY_EXISTS` |
+| GET | `/api/torneos/{torneoId}/escenarios` | | 200 `EscenarioTorneoResponse[]` |
+| GET | `/api/escenarios/{escenarioId}/torneos` | | 200 `EscenarioTorneoResponse[]` |
+| DELETE | `/api/torneos/{torneoId}/escenarios/{escenarioId}` | | 200 `{ "mensaje": "Escenario retirado del torneo." }` / 409 |
+
+`EscenarioTorneoResponse`: `{ "id", "torneo": TorneoResumen, "escenario": EscenarioResumen, "fechaAsignacion" }`.
+
+### 17.3 Localidades: B (`LocalidadController`) · HU-GE-03 · Solo Postman
+
+| Método | Ruta | Body | Respuesta |
+|---|---|---|---|
+| POST | `/api/escenarios/{escenarioId}/localidades` | `LocalidadRequest` | 201 `LocalidadResponse` |
+| GET | `/api/escenarios/{escenarioId}/localidades?activo=` | | 200 `LocalidadResponse[]` |
+| GET | `/api/localidades/{id}` | | 200 `LocalidadResponse` |
+| PUT | `/api/localidades/{id}` | `LocalidadRequest` | 200 `LocalidadResponse` |
+| PATCH | `/api/localidades/{id}/estado` | `{ "activo": false }` | 200 `LocalidadResponse` |
+| DELETE | `/api/localidades/{id}` | | 204 / 409 `HAS_ASSOCIATIONS` |
+
+```json
+// LocalidadRequest
+{ "nombre": "Oriental Norte", "capacidad": 5000, "precio": 45000 }
+// LocalidadResponse
+{ "id": 2, "escenario": { "id": 1, "nombre": "Estadio Palogrande" }, "nombre": "Oriental Norte", "capacidad": 5000, "precio": 45000, "activo": true }
+```
+
+### 17.4 Seguimiento del partido: B (`SeguimientoController`) · HU-GC-09
+
+| Método | Ruta | Body | Respuesta | Quién la llama |
+|---|---|---|---|---|
+| POST | `/api/partidos/{partidoId}/posiciones` | `PosicionesRequest` | 201 `PosicionResponse[]` | **El script de Python** (`@Public()` + encabezado `X-Simulador-Key`) |
+| GET | `/api/partidos/{partidoId}/pizarra` | | 200 `PizarraResponse` | Front, al abrir la pizarra |
+| GET | `/api/partidos/{partidoId}/posiciones?desde=` | | 200 `PosicionResponse[]` | Front / Postman (historial) |
+
+```json
+// PosicionesRequest: un "fotograma" con varias posiciones a la vez
+{ "posiciones": [ { "tipo": "JUGADOR", "jugadorId": 7, "x": 35.5, "y": 60.2 }, { "tipo": "PELOTA", "x": 50.0, "y": 48.7 } ] }
+
+// PosicionResponse
+{ "id": 901, "partidoId": 20, "tipo": "JUGADOR", "jugadorId": 7, "equipoId": 4, "x": 35.5, "y": 60.2, "registradaEn": "2026-12-05T16:05:01" }
+
+// PizarraResponse
+{
+  "partido": { "...": "PartidoResumen" },
+  "deporte": { "id": 1, "nombre": "Fútbol" },
+  "equipoLocal":     { "id": 4, "nombre": "Once Caldas",      "jugadores": [ { "id": 7, "nombreCompleto": "Juan Pérez" } ] },
+  "equipoVisitante": { "id": 9, "nombre": "Deportes Pereira", "jugadores": [ ] },
+  "pelota": { "id": 3, "descripcion": "Balón oficial" },
+  "ultimasPosiciones": [ { "...": "PosicionResponse (la última de cada jugador y de la pelota)" } ]
+}
+```
+
+- **Por qué el POST es `@Public()` con clave:** el script es un **cliente de servicio**, como `ms_security` cuando llama a `ms-notifications` con `X-Service-Key`. Un token de usuario dura 15 minutos y cortaría la demo. La clave va en `SIMULADOR_API_KEY` del `.env`. Si no coincide → `401`.
+- Al guardar las posiciones, el **service** se las pasa al `SeguimientoGateway`, que las emite a la sala del partido (18.1).
+- La pelota se crea sola la primera vez que llega una posición `PELOTA` del partido (o con `PUT /api/partidos/{partidoId}/pelota` `{ "descripcion": "..." }`).
+
+### 17.5 Partidos para hinchas (consultas de lectura, B)
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/api/partidos/en-juego` | 200 `PartidoResponse[]` (para que el hincha elija qué pizarra ver) |
+
+### 17.6 Registro y perfiles: C (`PerfilUsuarioController`) + B (`JugadorController`)
+
+| Método | Ruta | Body | Respuesta | Dueño |
+|---|---|---|---|---|
+| GET | `/api/mis-perfiles` | | 200 `MisPerfilesResponse` | C |
+| POST | `/api/mis-perfiles/hincha` | `{ "nombre": "Dairo Moreno", "telefono": "3001234567" }` | 201 `AficionadoResponse` / 409 `ALREADY_EXISTS` | C |
+| PUT | `/api/mis-perfiles/hincha` | lo mismo | 200 `AficionadoResponse` | C |
+| POST | `/api/jugadores/mi-perfil` | `JugadorRequest` (9.7, sin `email`: sale del token) | 201 `JugadorResponse` / 409 | **B** |
+
+```json
+// MisPerfilesResponse: los dos pueden venir llenos (Dairo Moreno)
+{ "usuarioId": 15, "correo": "dairo@gmail.com",
+  "hincha":  { "id": 3, "nombre": "Dairo Moreno", "telefono": "3001234567" },
+  "jugador": { "id": 7, "nombreCompleto": "Dairo Moreno", "tipoDocumento": "CC", "numeroDocumento": "1053000000" } }
+```
+
+- **Flujo de la página de registro (C):** (1) `POST {ms_security}/api/auth/register` (entrega 1: el usuario queda con el rol `USUARIO INICIAL`) → (2) login → (3) el usuario elige *Hincha*, *Jugador* o *Ambos* → (4) `POST /api/mis-perfiles/hincha` y/o `POST /api/jugadores/mi-perfil`.
+- `POST /api/jugadores/mi-perfil` (B): si ya existe un jugador con ese documento **sin cuenta** (`usuario_id` NULL), lo enlaza al usuario; si no existe, lo crea con las reglas de 9.7. Si el usuario ya tiene perfil de jugador → `409`. C **no** escribe en `jugador`: su pantalla llama a este endpoint de B.
+- `GET /api/mis-perfiles` (C) lee `jugador` por `usuario_id` (solo lectura, sección 7).
+
+### 17.7 Chat: C (`ChatController` + `ChatGateway`) · HU-GH-01
+
+| Método | Ruta | Body | Respuesta |
+|---|---|---|---|
+| POST | `/api/chat/conversaciones` | `{ "correoDestinatario": "juan.perez@ejemplo.com" }` | **201** si es nueva / **200** si ya existía (se retoma) · `ConversacionResponse` |
+| GET | `/api/chat/conversaciones` | | 200 `ConversacionResponse[]` (por `fechaUltimoMensaje` DESC) |
+| GET | `/api/chat/conversaciones/{id}/mensajes` | | 200 `MensajeResponse[]` (por `fechaEnvio` ASC) |
+| POST | `/api/chat/conversaciones/{id}/mensajes` | `{ "contenido": "¡Vamos con toda!" }` | 201 `MensajeResponse` (también se emite por socket) |
+
+```json
+// ConversacionResponse (vista desde el usuario actual)
+{ "id": 12, "otroUsuario": { "id": 9, "correo": "mateo@ejemplo.com", "nombre": "Mateo Rivera", "perfiles": ["JUGADOR"] },
+  "ultimoMensaje": { "contenido": "¡Vamos con toda!", "fechaEnvio": "2026-12-05T11:24:00", "remitenteId": 15 },
+  "noLeidos": 2 }
+
+// MensajeResponse
+{ "id": 300, "conversacionId": 12, "remitenteId": 15, "contenido": "¡Vamos con toda!", "fechaEnvio": "2026-12-05T11:24:00", "leido": false }
+```
+
+- **Validar el destinatario:** debe tener perfil de hincha (`aficionado.correo`) o de jugador con cuenta (`jugador.email` con `usuario_id` no nulo). Si no → `404 NOT_FOUND` ("no hay un hincha o jugador con ese correo"). Escribirse a sí mismo → `400`.
+- **Una por pareja:** se ordenan los dos ids y se busca la pareja. Si existe → 200 con la misma conversación.
+- **Privado:** si el usuario actual no es uno de los dos de la conversación → `404` (no se revela que existe).
+- **Sin vacíos:** contenido con solo espacios → `400`.
+
+### 17.8 Equipos de interés: C (`AficionadoEquipoController`) · HU-GE-05
+
+| Método | Ruta | Body | Respuesta |
+|---|---|---|---|
+| GET | `/api/mis-equipos` | | 200 `EquipoInteresResponse[]` |
+| POST | `/api/mis-equipos` | `{ "equipoId": 4 }` | 201 `EquipoInteresResponse` / 409 `ALREADY_EXISTS` |
+| DELETE | `/api/mis-equipos/{equipoId}` | | 200 `{ "mensaje": "Ya no sigues a Once Caldas." }` |
+| GET | `/api/equipos/{equipoId}/aficionados` | | 200 `AficionadoResumen[]` (solo el administrador deportivo) |
+
+Los "equipos disponibles" se consultan con `GET /api/equipos?activo=true` (9.2). El rol de hincha también necesita ese permiso.
+
+### 17.9 Métodos de pago: A (`MetodoPagoController`) · HU-GC-10 · Solo Postman
+
+| Método | Ruta | Body | Respuesta |
+|---|---|---|---|
+| GET | `/api/metodos-pago` | | 200 catálogo `[{ "id", "codigo", "nombre" }]` |
+| GET | `/api/mis-metodos-pago?activo=` | | 200 `MetodoPagoAficionadoResponse[]` |
+| POST | `/api/mis-metodos-pago` | `MetodoPagoAficionadoRequest` | 201 |
+| GET | `/api/mis-metodos-pago/{id}` | | 200 / 404 si no es suyo |
+| PUT | `/api/mis-metodos-pago/{id}` | `MetodoPagoAficionadoRequest` | 200 |
+| PATCH | `/api/mis-metodos-pago/{id}/estado` | `{ "activo": false }` | 200 |
+| DELETE | `/api/mis-metodos-pago/{id}` | | 204 / 409 `HAS_ASSOCIATIONS` |
+
+```json
+// MetodoPagoAficionadoRequest
+{ "metodoPagoId": 1, "alias": "Mi Visa", "titular": "Laura Gómez", "ultimosDigitos": "4242", "banco": null, "telefono": null }
+```
+
+### 17.10 Apuestas: A (`CuotaPartidoController`, `ApuestaController`) · HU-GC-11
+
+| Método | Ruta | Body | Respuesta | Quién |
+|---|---|---|---|---|
+| PUT | `/api/partidos/{partidoId}/cuotas` | `{ "cuotaLocal": 1.85, "cuotaEmpate": 3.2, "cuotaVisitante": 4.1, "apuestasAbiertas": true }` | 200 `CuotaPartidoResponse` | Administrador |
+| GET | `/api/apuestas/partidos-disponibles` | | 200 `[{ partido: PartidoResumen, cuotas }]` | Hincha |
+| POST | `/api/mis-apuestas` | `{ "partidoId": 20, "seleccion": "LOCAL", "valor": 20000, "metodoPagoId": 5 }` | 201 `ApuestaResponse` | Hincha |
+| GET | `/api/mis-apuestas?estado=` | | 200 `ApuestaResponse[]` | Hincha |
+| PATCH | `/api/mis-apuestas/{id}/cancelacion` | | 200 `ApuestaResponse` | Hincha |
+| GET | `/api/partidos/{partidoId}/apuestas` | | 200 `ApuestaResponse[]` | Administrador |
+| POST | `/api/partidos/{partidoId}/apuestas/liquidacion` | | 200 `{ "liquidadas": 12, "ganadas": 5, "perdidas": 7, "anuladas": 0 }` | Administrador |
+
+```json
+// ApuestaResponse
+{ "id": 40, "partido": { "...": "PartidoResumen" }, "seleccion": "LOCAL", "valor": 20000, "cuota": 1.85,
+  "estado": "GANADA", "valorPagado": 37000, "metodoPago": { "id": 5, "alias": "Mi Visa" },
+  "fechaApuesta": "2026-12-04T20:00:00", "fechaLiquidacion": "2026-12-05T18:00:00" }
+```
+
+La cuota **no** viene en el body de la apuesta: el service la copia de `cuota_partido` (16.3). Llamar dos veces la liquidación es seguro: la segunda vez devuelve `liquidadas: 0`.
+
+### 17.11 Venta de entradas: A (`BoletoController`, `EpaycoController`) · HU-GE-04
+
+| Método | Ruta | Body | Respuesta | Quién |
+|---|---|---|---|---|
+| GET | `/api/entradas/partidos-disponibles` | | 200 `PartidoResumen[]` con venta habilitada | Hincha |
+| GET | `/api/partidos/{partidoId}/localidades-disponibles` | | 200 `[{ localidad, precio, capacidad, vendidos, disponibles }]` | Hincha |
+| POST | `/api/mis-boletos` | `{ "partidoId": 20, "localidadId": 2, "metodoPagoId": 5 }` | 201 `CompraBoletoResponse` | Hincha |
+| GET | `/api/mis-boletos` | | 200 `BoletoResponse[]` | Hincha |
+| GET | `/api/mis-boletos/{id}` | | 200 `BoletoResponse` | Hincha |
+| GET | `/api/partidos/{partidoId}/boletos` | | 200 `BoletoResponse[]` | Administrador |
+| POST | `/api/pagos/epayco/confirmacion` | formulario de ePayco | 200 `{ "recibido": true }` | **ePayco** (`@Public()`, sección 19) |
+
+```json
+// CompraBoletoResponse: el boleto queda PENDIENTE_PAGO y el front abre el checkout de ePayco con "epayco"
+{ "boleto": { "id": 77, "estado": "PENDIENTE_PAGO", "valor": 45000, "referencia": "BOL-77-1733420000" },
+  "epayco": { "publicKey": "…", "test": true, "invoice": "BOL-77-1733420000", "amount": "45000", "currency": "cop",
+              "name": "Entrada Once Caldas vs Deportes Pereira", "description": "Localidad Oriental Norte",
+              "confirmation": "https://<ngrok>/api/pagos/epayco/confirmacion", "response": "http://localhost:5173/pagos/respuesta" } }
+
+// BoletoResponse
+{ "id": 77, "partido": { "...": "PartidoResumen" }, "localidad": { "id": 2, "nombre": "Oriental Norte" },
+  "aficionado": { "id": 3, "nombre": "Laura Gómez" }, "valor": 45000, "estado": "PAGADO", "refPayco": "123456789",
+  "fechaCompra": "2026-12-04T20:00:00", "fechaPago": "2026-12-04T20:01:10" }
+```
+
+---
+
+## 18. WebSockets (Socket.IO, guía 6)
+
+Las dependencias `@nestjs/websockets`, `@nestjs/platform-socket.io` y `socket.io` **ya están** en `package.json` (venían de `ms-cinema`). Cada gateway es una clase `@WebSocketGateway({ namespace, cors: { origin: CORS_ORIGIN } })` dentro del módulo de su dueño.
+
+### 18.1 `/seguimiento` (B) · HU-GC-09
+
+```
+Script Python ──POST /api/partidos/20/posiciones──▶ SeguimientoController ─▶ SeguimientoService (valida y guarda)
+                                                                                   │
+Front (pizarra) ◀──"posicion_actualizada"── SeguimientoGateway ◀──────────────────┘ (sala "partido:20")
+```
+
+| Dirección | Evento | Payload |
+|---|---|---|
+| cliente → servidor | `unirse_partido` | `{ "partidoId": 20 }` → el socket entra a la sala `partido:20` |
+| cliente → servidor | `salir_partido` | `{ "partidoId": 20 }` |
+| servidor → cliente | `posicion_actualizada` | `PosicionResponse[]` (el fotograma completo) |
+| servidor → cliente | `error_seguimiento` | `{ "mensaje": "El partido no está EN_JUEGO" }` |
+
+- **`scripts/simulador_posiciones.py` (B):** `python scripts/simulador_posiciones.py --partido 20 --intervalo 1`. Pide la pizarra para saber qué jugadores hay, cada segundo genera coordenadas al azar (con un movimiento pequeño respecto a la anterior para que se vea natural) y hace `POST` con `X-Simulador-Key`. Usa `requests`. Lee `API_URL` y `SIMULADOR_API_KEY` de variables de entorno.
+- **Lo que pide el docente:** las coordenadas **salen del script**, pasan por el backend (se guardan) y el backend las **retransmite** por socket. El front **no** inventa posiciones: si no corre el script, la pizarra queda quieta.
+- Ver la pizarra no necesita autenticar el socket (es información pública del partido). El POST sí está protegido por la clave.
+
+### 18.2 `/chat` (C) · HU-GH-01
+
+| Dirección | Evento | Payload |
+|---|---|---|
+| conexión | `io(URL + '/chat', { auth: { token } })` | El gateway valida el token con `GET {MS_SECURITY}/api/auth/me` (devuelve el id y el correo del usuario). Si falla → `disconnect()`. Si sirve → el socket entra a la sala `usuario:{id}` |
+| cliente → servidor | `enviar_mensaje` | `{ "conversacionId": 12, "contenido": "Hola" }` → `ChatService.enviar(usuario, ...)` (las mismas validaciones de 17.7) |
+| servidor → cliente | `mensaje_nuevo` | `MensajeResponse`, emitido a las salas `usuario:{menor}` y `usuario:{mayor}` |
+| cliente → servidor | `marcar_leidos` | `{ "conversacionId": 12 }` |
+| servidor → cliente | `error_chat` | `{ "mensaje": "El mensaje no puede estar vacío" }` |
+
+- Para la demo (**Chrome y Firefox, cada uno con un usuario distinto**), cada navegador tiene su token y su socket. El mensaje de uno aparece en el otro sin recargar.
+- El `POST .../mensajes` por REST y el evento `enviar_mensaje` llaman **al mismo método del service**: no se duplica la lógica.
+
+### 18.3 Ajuste del `SecurityGuard` (Fase 0, A en `common/`)
+
+Como dice la guía 6, el guard global es solo para HTTP. Al inicio de `canActivate`:
+
+```ts
+if (context.getType() !== 'http') return true; // los eventos de socket no pasan por el guard HTTP
+```
+
+La seguridad del socket del chat la hace el gateway en la conexión (18.2). Sin este ajuste, el guard intenta leer un request HTTP en un evento de socket y falla.
+
+---
+
+## 19. ePayco (A) · HU-GE-04
+
+**El flujo que revisa el docente:**
+
+| Paso | Qué pasa | Dónde |
+|---|---|---|
+| 1 | Se envía a ePayco el valor a pagar | `POST /api/mis-boletos` crea el boleto `PENDIENTE_PAGO` y devuelve los datos; el front abre el **checkout de ePayco** (`checkout.js`, modo `test: true`) |
+| 2 | El usuario paga con una **tarjeta ficticia** de ePayco | Pantalla de ePayco |
+| 3 | ePayco manda el **correo de confirmación** | ePayco (además, nosotros mandamos el nuestro, sección 20) |
+| 4 | **La BD registra que ePayco confirmó el pago** | ePayco llama a `POST /api/pagos/epayco/confirmacion` → el boleto pasa a `PAGADO` |
+
+**Webhook de confirmación (`EpaycoController`, `@Public()`):**
+- ePayco manda un formulario (`application/x-www-form-urlencoded`) con `x_ref_payco`, `x_id_invoice`, `x_transaction_id`, `x_amount`, `x_currency_code`, `x_cod_response` y `x_signature`.
+- **Se verifica la firma antes de tocar nada:** `sha256(p_cust_id_cliente ^ p_key ^ x_ref_payco ^ x_transaction_id ^ x_amount ^ x_currency_code)` debe ser igual a `x_signature`. Si no coincide → `400` y no se cambia nada (sin esto, cualquiera podría marcar un boleto como pagado). También se verifica que `x_amount` sea igual al `valor` del boleto.
+- `x_cod_response`: `1` aceptada → `PAGADO` (+ `fecha_pago`, `ref_payco`) · `2` rechazada o `4` fallida → `RECHAZADO` · `3` pendiente → no cambia.
+- **Idempotente:** ePayco puede llamar varias veces. Si el boleto ya está `PAGADO`, se responde 200 sin hacer nada.
+- La lógica va en `BoletoService.confirmarPago(...)`. El cálculo de la firma va en un `EpaycoClient` / `epayco.util.ts` dentro de `boleto/`, **no** en el controller.
+
+**ngrok (probarlo el primer día):** ePayco tiene que poder llegar a nuestro backend. `ngrok http 8182` → la URL pública va en `PUBLIC_URL` del `.env` y con ella se arma `confirmation`. Si la URL de ngrok cambia, se reinicia el backend con la nueva.
+
+**Variables (`.env`, nunca en el código):** `EPAYCO_PUBLIC_KEY`, `EPAYCO_P_CUST_ID_CLIENTE`, `EPAYCO_P_KEY`, `EPAYCO_TEST=true`, `PUBLIC_URL`, `FRONTEND_URL`. Las llaves de prueba salen del panel de ePayco de quien cree la cuenta (A).
+
+---
+
+## 20. Correos de la Entrega 3
+
+`CorreoService` no cambia. **`DestinatariosService` (A, `common/notificacion/`) cambia la implementación**, como estaba previsto en la sección 8, y sus firmas siguen igual. Así B no cambia nada en partidos ni en anotaciones:
+
+| Método | Antes (Entrega 2) | Ahora |
+|---|---|---|
+| `aficionadosDeEquipos(local, visitante)` | `NOTIFICACIONES_CORREOS_PRUEBA` | Correos de los hinchas que siguen a alguno de los dos equipos (`aficionado_equipo`) **más** los que compraron boleto o apostaron en partidos anteriores de esos equipos (HU-GC-06) |
+| `aficionadosDelPartido(partidoId)` | `NOTIFICACIONES_CORREOS_PRUEBA` | Correos de los hinchas con boleto `PAGADO` o con apuesta en ese partido (HU-GC-07) |
+
+- Sin duplicados (ya lo hace `DestinatariosService`). Si la lista sale vacía y `NOTIFICACIONES_CORREOS_PRUEBA` tiene valor, se usa esa lista (para la demo).
+- Esas consultas leen tablas de A y C con SQL de solo lectura (sección 7) desde `common/notificacion/`.
+
+**Correos nuevos (A):**
+
+| Evento | Destinatario | Asunto |
+|---|---|---|
+| Apuesta registrada | El aficionado | `Apuesta registrada: {local} vs {visitante}` (selección, valor, cuota) |
+| Apuesta liquidada | El aficionado | `Tu apuesta quedó {GANADA/PERDIDA/ANULADA}` (valor pagado o devuelto) |
+| Boleto pagado (webhook) | El aficionado | `Tu entrada para {local} vs {visitante}` (localidad, referencia de ePayco) |
+
+Siempre **después** de guardar y sin `await` (como en la sección 8).
+
+---
+
+## 21. Seguridad, variables y Docker
+
+### 21.1 Roles y permisos
+
+- **`ADMINISTRADOR DEPORTIVO`**: todos los endpoints nuevos de administración (17.1 a 17.4, cuotas, liquidación, apuestas y boletos de un partido, aficionados de un equipo).
+- **Hinchas y jugadores:** todo usuario que se registra queda con el rol **`USUARIO INICIAL`** (`ms_security`, `UserService`, entrega 1). **A ese rol se le asignan los permisos de "mis" rutas** (`/api/mis-...`, `/api/jugadores/mi-perfil`, `/api/chat/...`), las consultas para hinchas (`/api/apuestas/partidos-disponibles`, `/api/entradas/partidos-disponibles`, `/api/partidos/{id}/localidades-disponibles`, `/api/partidos/en-juego`, `/api/partidos/{id}/pizarra`, `/api/metodos-pago`) y `GET /api/equipos`.
+- **Reparto de responsabilidades:** `ms_security` decide si el usuario **puede llamar** la URL. `ms-gestion-deportiva` decide si **tiene el perfil** que hace falta (no hay perfil de hincha → `403`). Esa regla es de negocio y va en el service.
+- `model` de los permisos nuevos: `/api/escenarios`, `/api/localidades` → `Escenario` · `/api/mis-perfiles`, `/api/mis-equipos` → `Aficionado` · `/api/chat` → `Chat` · `/api/metodos-pago`, `/api/mis-metodos-pago` → `Pago` · `/api/apuestas`, `/api/mis-apuestas` → `Apuesta` · `/api/entradas`, `/api/mis-boletos` → `Boleto`. Las de `/api/partidos/...` y `/api/torneos/...` siguen en `Partido` y `Torneo`.
+- Los permisos nuevos se agregan al `DatabaseSeeder` de `ms_security`. Cada uno pasa sus filas y **una sola persona (C, como en la Entrega 2) hace el PR** del Seeder.
+- Rutas `@Public()` (las únicas): el `POST` de posiciones (con `X-Simulador-Key`) y el webhook de ePayco (con firma).
+
+### 21.2 Variables nuevas de `.env.example` (A, sin valores secretos)
+
+```
+SIMULADOR_API_KEY=
+EPAYCO_PUBLIC_KEY=
+EPAYCO_P_CUST_ID_CLIENTE=
+EPAYCO_P_KEY=
+EPAYCO_TEST=true
+PUBLIC_URL=https://<subdominio>.ngrok-free.app
+FRONTEND_URL=http://localhost:5173
+APUESTA_MINIMA=1000
+APUESTA_MAXIMA=1000000
+USUARIO_PRUEBA_ID=
+USUARIO_PRUEBA_CORREO=
+```
+
+En el front: `VITE_GESTION_SOCKET_URL=http://localhost:8182` y `VITE_EPAYCO_PUBLIC_KEY=`.
+
+### 21.3 Docker (dueño por asignar)
+
+**Requisito:** todos los microservicios, las bases de datos y el frontend en contenedores.
+
+| Servicio (compose) | Imagen / build | Puerto | Notas |
+|---|---|---|---|
+| `mysql` | `mysql:8.0` | 3306 | Volumen persistente. Script `docker/mysql/init.sql` que crea `proyecto_db` y `gestion_deportiva_db` |
+| `ms-security` | `build: ../ms-seguridad` | 8181 | `Dockerfile` multi-etapa (Maven → JRE 17). `SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/proyecto_db` |
+| `ms-notifications` | `build: ../ms-notifications` | 5000 | `credentials/` montado como volumen (**no** se copia a la imagen) |
+| `ms-gestion-deportiva` | `build: .` | 8182 | `Dockerfile` multi-etapa (`npm ci` + `nest build` → `node dist/main`). Al arrancar ejecuta `migration:run`. `DB_HOST=mysql`, `MS_SECURITY=http://ms-security:8181`, `MS_NOTIFICATIONS=http://ms-notifications:5000` |
+| `frontend-app` | `build: ../frontend-app` | 5173 → 80 | `Dockerfile` multi-etapa (Vite build → `nginx`). Las `VITE_*` van como `build args` y apuntan a `localhost` (las usa el navegador, no el contenedor) |
+
+- `docker-compose.yml` y `docker/` van en la raíz de **este repo**. Los demás proyectos se construyen con rutas relativas (`../ms-seguridad`), así que los cuatro repos deben estar clonados en la misma carpeta.
+- Cada repo lleva su `Dockerfile` y su `.dockerignore` (sin `.env`, `node_modules`, `target`, `credentials/`). Los secretos se pasan con `env_file` (archivos `.env` que **no se suben**).
+- `depends_on` con `healthcheck` de MySQL, para que los servicios no arranquen antes que la BD.
+- ngrok corre fuera de Docker (`ngrok http 8182`) o como un servicio más del compose.
+- Comando de la demo: `docker compose up --build`.
+
+---
+
+## 22. Plan de trabajo de la Entrega 3
+
+| Día | Fase |
+|---|---|
+| **Vie 04/12** | Acuerdos: esta Parte II, `HISTORIAS_USUARIO.md` y `ESTADO_DEL_PROYECTO.md`. A y C revisan y se ajusta |
+| **Sáb 05/12** | **Fase 0** (abajo) y empieza la Fase 1 |
+| **Sáb 05 – Lun 07/12** | **Fase 1**: cada uno sus HU (backend + pantallas) |
+| **Mar 08/12** | **Fase 2**: integración en Docker, recorrido completo, Postman y **los dos videos** |
+| **Mié 09/12** | **Sustentación** por equipos e individual |
+
+### Fase 0 (sábado en la mañana)
+- [ ] **C:** migración `C3PerfilesChat` + entidades (`Aficionado`, `AficionadoEquipo`, `Conversacion`, `Mensaje`). **Va primero.**
+- [ ] **B:** migración `B3EscenariosSeguimiento` + entidades (`Escenario` ampliada, `EscenarioTorneo`, `Localidad`, `Pelota`, `PosicionEspacial`, `jugador.usuario_id`). Se pasa `src/escenario/**` a B.
+- [ ] **A:** migración `A3Pagos` + entidades (`MetodoPago`, `MetodoPagoAficionado`, `CuotaPartido`, `Apuesta`, `Boleto`).
+- [ ] **A (`common/`):** `context.getType()` en el guard (18.3), `request.usuario` + `@UsuarioActual()` (14.4), variables de 21.2 en `.env.example`, módulos nuevos en `app.module.ts`.
+- [ ] **A (front):** `socket.io-client`, `VITE_GESTION_SOCKET_URL`, rutas y menú de 14.3 con componentes vacíos y recursos en `permissions.js`.
+- [ ] **A:** cuenta de pruebas en ePayco y **probar ngrok + webhook el primer día**.
+- [ ] **C (`ms_security`):** permisos nuevos en el `DatabaseSeeder` (21.1), asignados a `ADMINISTRADOR DEPORTIVO` y a `USUARIO INICIAL`.
+
+### Fase 1
+
+| Persona | Orden sugerido |
+|---|---|
+| A | GC-10 (Postman) → GC-11 (backend + pantalla) → GE-04 (backend + ePayco + pantalla) → correos nuevos y `DestinatariosService` (20) |
+| B | GE-01 → GE-03 (A las necesita para GE-04) → GE-02 → `POST /api/jugadores/mi-perfil` (C lo necesita) → GC-09 backend + gateway + script → pizarra en el front |
+| C | Perfiles + registro (backend + pantalla) → GE-05 → chat backend + gateway → pantalla del chat → verificar GC-08 |
+
+### Fase 2
+- [ ] `docker compose up --build` levanta todo desde cero (BD vacía → migraciones → seeder).
+- [ ] Recorrido: registro (hincha, jugador y ambos) → equipos de interés → escenarios, subescenarios y localidades (Postman) → asignar escenarios al torneo → partido con escenario → cuotas → apuesta → partido `EN_JUEGO` → script + pizarra → anotación (correo a hinchas) → `FINALIZADO` (resumen) → liquidación → compra de entrada con ePayco (tarjeta de prueba) y webhook → chat Chrome ↔ Firefox.
+- [ ] Colección de Postman con una carpeta por HU nueva y la carpeta de permisos.
+- [ ] **Video en inglés:** arquitectura (microservicios, capas, REST vs WebSocket, JWT y validación de permisos, ePayco + webhook, Docker y docker-compose, migraciones).
+- [ ] **Video tutorial de venta** (para un cliente sin conocimientos técnicos): **aparecen los tres**.
