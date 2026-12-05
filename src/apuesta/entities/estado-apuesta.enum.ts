@@ -1,0 +1,7 @@
+export enum EstadoApuesta {
+  PENDIENTE = 'PENDIENTE',
+  GANADA = 'GANADA',
+  PERDIDA = 'PERDIDA',
+  ANULADA = 'ANULADA',
+  CANCELADA = 'CANCELADA',
+}

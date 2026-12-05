@@ -1,0 +1,534 @@
+{
+  "info": {
+    "_postman_id": "d3a91ac0-4b71-4d25-a16f-2e0000000002",
+    "name": "HU-GC-10, HU-GC-11 y HU-GE-04 - Pagos",
+    "description": "Colección de pruebas para métodos de pago, apuestas y venta de entradas. Ejecuta las carpetas en orden. Requiere un JWT con permisos y un perfil de hincha; las rutas administrativas requieren ADMINISTRADOR DEPORTIVO.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Seguridad (obtener JWT para el rol a probar)",
+      "item": [
+        {
+          "name": "Iniciar sesión en ms_security",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - inicio de sesión', () => pm.response.to.have.status(200));",
+                  "const response = pm.response.json();",
+                  "const body = response.data ?? response;",
+                  "pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "pm.environment.set('token', body.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{securityBaseUrl}}/api/auth/login",
+              "host": ["{{securityBaseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU-GC-10 - Métodos de pago (Persona hincha)",
+      "item": [
+        {
+          "name": "1. Listar catálogo de métodos de pago",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - catálogo disponible', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const rows = body.data ?? body;",
+                  "pm.test('La respuesta es una lista', () => pm.expect(rows).to.be.an('array'));",
+                  "if (rows.length) pm.environment.set('metodoCatalogoId', rows[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/metodos-pago",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "metodos-pago"]
+            }
+          }
+        },
+        {
+          "name": "2. Asociar método de pago de prueba a mi perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 - método asociado', () => pm.response.to.have.status(201));",
+                  "const response = pm.response.json();",
+                  "const body = response.data ?? response;",
+                  "pm.environment.set('metodoPagoId', body.id);",
+                  "pm.test('No expone datos completos de tarjeta', () => pm.expect(body).not.to.have.property('numeroTarjeta'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPagoId\": {{metodoCatalogoId}},\n  \"alias\": \"Tarjeta de prueba\",\n  \"titular\": \"Usuario de prueba\",\n  \"ultimosDigitos\": \"4242\",\n  \"banco\": null,\n  \"telefono\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago"]
+            }
+          }
+        },
+        {
+          "name": "3. Listar mis métodos de pago",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - métodos obtenidos', () => pm.response.to.have.status(200));",
+                  "const response = pm.response.json();",
+                  "const rows = response.data ?? response;",
+                  "pm.test('La respuesta es una lista', () => pm.expect(rows).to.be.an('array'));",
+                  "pm.test('Incluye el método asociado', () => pm.expect(rows.some(row => row.id === Number(pm.environment.get('metodoPagoId')))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago?activo=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago"],
+              "query": [{ "key": "activo", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "4. Consultar mi método",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago/{{metodoPagoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago", "{{metodoPagoId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. Actualizar mi método",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPagoId\": {{metodoCatalogoId}},\n  \"alias\": \"Tarjeta de prueba actualizada\",\n  \"titular\": \"Usuario de prueba\",\n  \"ultimosDigitos\": \"4242\",\n  \"banco\": \"Banco de prueba\",\n  \"telefono\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago/{{metodoPagoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago", "{{metodoPagoId}}"]
+            }
+          }
+        },
+        {
+          "name": "6. Desactivar mi método",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"activo\": false }" },
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago/{{metodoPagoId}}/estado",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago", "{{metodoPagoId}}", "estado"]
+            }
+          }
+        },
+        {
+          "name": "7. Reactivar mi método",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"activo\": true }" },
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago/{{metodoPagoId}}/estado",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago", "{{metodoPagoId}}", "estado"]
+            }
+          }
+        },
+        {
+          "name": "8. Eliminar mi método (solo si no tiene apuestas ni boletos)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "El backend debe responder 409 HAS_ASSOCIATIONS si el método ya está referenciado por una apuesta o boleto.",
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-metodos-pago/{{metodoPagoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-metodos-pago", "{{metodoPagoId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU-GC-11 - Apuestas",
+      "item": [
+        {
+          "name": "1. Listar partidos disponibles para apostar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - partidos con cuotas abiertas', () => pm.response.to.have.status(200));",
+                  "const response = pm.response.json();",
+                  "const rows = response.data ?? response;",
+                  "pm.test('La respuesta es una lista', () => pm.expect(rows).to.be.an('array'));",
+                  "if (rows.length) pm.environment.set('partidoId', rows[0].partido.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/apuestas/partidos-disponibles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "apuestas", "partidos-disponibles"]
+            }
+          }
+        },
+        {
+          "name": "2. Listar partidos programados para configurar cuotas (Administrador Deportivo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - partidos programados', () => pm.response.to.have.status(200));",
+                  "const response = pm.response.json();",
+                  "const rows = response.data ?? response;",
+                  "pm.test('La respuesta es una lista', () => pm.expect(rows).to.be.an('array'));",
+                  "if (rows.length) pm.environment.set('partidoId', rows[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos?estado=PROGRAMADO",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "partidos"],
+              "query": [{ "key": "estado", "value": "PROGRAMADO" }]
+            }
+          }
+        },
+        {
+          "name": "3. Crear o actualizar cuotas (Administrador Deportivo)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuotaLocal\": 1.85,\n  \"cuotaEmpate\": 3.2,\n  \"cuotaVisitante\": 4.1,\n  \"apuestasAbiertas\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoId}}/cuotas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "partidos", "{{partidoId}}", "cuotas"]
+            }
+          }
+        },
+        {
+          "name": "4. Crear apuesta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 - apuesta creada', () => pm.response.to.have.status(201));",
+                  "const response = pm.response.json();",
+                  "const body = response.data ?? response;",
+                  "pm.environment.set('apuestaId', body.id);",
+                  "pm.test('La cuota queda congelada en la respuesta', () => pm.expect(body.cuota).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partidoId\": {{partidoId}},\n  \"seleccion\": \"LOCAL\",\n  \"valor\": 20000,\n  \"metodoPagoId\": {{metodoPagoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-apuestas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-apuestas"]
+            }
+          }
+        },
+        {
+          "name": "5. Listar mis apuestas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-apuestas?estado={{estadoApuesta}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-apuestas"],
+              "query": [{ "key": "estado", "value": "{{estadoApuesta}}", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "6. Cancelar mi apuesta pendiente",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-apuestas/{{apuestaId}}/cancelacion",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-apuestas", "{{apuestaId}}", "cancelacion"]
+            }
+          }
+        },
+        {
+          "name": "7. Listar apuestas del partido (Administrador Deportivo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoId}}/apuestas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "partidos", "{{partidoId}}", "apuestas"]
+            }
+          }
+        },
+        {
+          "name": "8. Liquidar apuestas del partido (Administrador Deportivo)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoId}}/apuestas/liquidacion",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "partidos", "{{partidoId}}", "apuestas", "liquidacion"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU-GE-04 - Venta de entradas (ePayco)",
+      "item": [
+        {
+          "name": "1. Listar partidos disponibles para venta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - partidos en venta', () => pm.response.to.have.status(200));",
+                  "const response = pm.response.json();",
+                  "const rows = response.data ?? response;",
+                  "pm.test('La respuesta es una lista', () => pm.expect(rows).to.be.an('array'));",
+                  "if (rows.length) pm.environment.set('partidoId', rows[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/entradas/partidos-disponibles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "entradas", "partidos-disponibles"]
+            }
+          }
+        },
+        {
+          "name": "2. Consultar localidades y disponibilidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 - localidades obtenidas', () => pm.response.to.have.status(200));",
+                  "const response = pm.response.json();",
+                  "const rows = response.data ?? response;",
+                  "pm.test('La respuesta es una lista', () => pm.expect(rows).to.be.an('array'));",
+                  "if (rows.length) pm.environment.set('localidadId', rows[0].localidad.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoId}}/localidades-disponibles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "partidos", "{{partidoId}}", "localidades-disponibles"]
+            }
+          }
+        },
+        {
+          "name": "3. Crear boleto pendiente e iniciar compra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 - compra iniciada', () => pm.response.to.have.status(201));",
+                  "const response = pm.response.json();",
+                  "const body = response.data ?? response;",
+                  "pm.environment.set('boletoId', body.boleto.id);",
+                  "pm.environment.set('boletoReferencia', body.boleto.referencia);",
+                  "pm.environment.set('epaycoAmount', body.epayco.amount);",
+                  "pm.test('El boleto queda pendiente de pago', () => pm.expect(body.boleto.estado).to.eql('PENDIENTE_PAGO'));",
+                  "pm.test('El checkout devuelve la factura y la URL de confirmación', () => { pm.expect(body.epayco.invoice).to.eql(body.boleto.referencia); pm.expect(body.epayco.confirmation).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partidoId\": {{partidoId}},\n  \"localidadId\": {{localidadId}},\n  \"metodoPagoId\": {{metodoPagoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-boletos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-boletos"]
+            }
+          }
+        },
+        {
+          "name": "4. Listar mis boletos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-boletos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-boletos"]
+            }
+          }
+        },
+        {
+          "name": "5. Consultar mi boleto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mis-boletos/{{boletoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mis-boletos", "{{boletoId}}"]
+            }
+          }
+        },
+        {
+          "name": "6. Consultar boletos del partido (Administrador Deportivo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoId}}/boletos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "partidos", "{{partidoId}}", "boletos"]
+            }
+          }
+        },
+        {
+          "name": "7. Simular confirmación de pago (solo entorno de pruebas)",
+          "description": "Simula el webhook con firma SHA-256. Configura epaycoCustomerId y epaycoPrivateKey con las credenciales de prueba del servidor, y usa una factura de un boleto PENDIENTE_PAGO. Para validar una transacción real, usa el callback de ePayco.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const factura = pm.environment.get('boletoReferencia');",
+                  "const transaccion = pm.environment.get('transactionId') || 'POSTMAN-TEST-001';",
+                  "const campos = [pm.environment.get('epaycoCustomerId'), pm.environment.get('epaycoPrivateKey'), pm.environment.get('epaycoRef'), transaccion, pm.environment.get('epaycoAmount'), pm.environment.get('epaycoCurrency')];",
+                  "pm.environment.set('boletoReferencia', factura);",
+                  "pm.environment.set('transactionId', transaccion);",
+                  "pm.environment.set('epaycoSignature', CryptoJS.SHA256(campos.join('^')).toString());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"x_ref_payco\": \"{{epaycoRef}}\",\n  \"x_id_invoice\": \"{{boletoReferencia}}\",\n  \"x_transaction_id\": \"{{transactionId}}\",\n  \"x_amount\": \"{{epaycoAmount}}\",\n  \"x_currency_code\": \"{{epaycoCurrency}}\",\n  \"x_cod_response\": 1,\n  \"x_signature\": \"{{epaycoSignature}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos/epayco/confirmacion",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pagos", "epayco", "confirmacion"]
+            },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    }
+  ]
+}

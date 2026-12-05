@@ -12,10 +12,18 @@ import { Reflector } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { IS_PUBLIC_KEY } from './public.decorator';
+import { UsuarioToken } from './usuario-token';
 
 interface PermissionValidationResponse {
   allowed: boolean;
 }
+
+interface JwtPayload {
+  sub?: unknown;
+  email?: unknown;
+}
+
+type RequestConUsuario = Request & { usuario?: UsuarioToken };
 
 @Injectable()
 export class SecurityGuard implements CanActivate {
@@ -28,11 +36,6 @@ export class SecurityGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== 'http') return true;
-    if (
-      this.configService.get<string>('SEGURIDAD_HABILITADA', 'true') === 'false'
-    ) {
-      return true;
-    }
 
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
@@ -40,7 +43,16 @@ export class SecurityGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context
+      .switchToHttp()
+      .getRequest<RequestConUsuario>();
+    if (
+      this.configService.get<string>('SEGURIDAD_HABILITADA', 'true') === 'false'
+    ) {
+      request.usuario = this.usuarioDePrueba();
+      return true;
+    }
+
     const token = this.extractBearerToken(request.headers.authorization);
 
     const securityBaseUrl = this.configService
@@ -67,13 +79,21 @@ export class SecurityGuard implements CanActivate {
         },
       );
 
-      if (response.data.allowed === true) return true;
+      if (response.data.allowed === true) {
+        request.usuario = this.usuarioDelToken(token);
+        return true;
+      }
 
       throw new ForbiddenException(
         'No tiene permiso para acceder a este recurso',
       );
     } catch (error) {
-      if (error instanceof ForbiddenException) throw error;
+      if (
+        error instanceof ForbiddenException ||
+        error instanceof UnauthorizedException
+      ) {
+        throw error;
+      }
 
       if (axios.isAxiosError(error)) {
         const status = error.response?.status;
@@ -110,5 +130,47 @@ export class SecurityGuard implements CanActivate {
     }
 
     return token;
+  }
+
+  private usuarioDelToken(token: string): UsuarioToken {
+    const payloadEncoded = token.split('.')[1];
+    if (!payloadEncoded) {
+      throw new UnauthorizedException('El token no contiene un usuario válido');
+    }
+
+    let payload: JwtPayload;
+    try {
+      const decoded: unknown = JSON.parse(
+        Buffer.from(payloadEncoded, 'base64url').toString('utf8'),
+      );
+      if (typeof decoded !== 'object' || decoded === null) {
+        throw new Error('El payload del token no es un objeto');
+      }
+      payload = decoded as JwtPayload;
+    } catch {
+      throw new UnauthorizedException('El token no contiene un usuario válido');
+    }
+
+    const id = Number(payload.sub);
+    if (!Number.isSafeInteger(id) || id < 1 || typeof payload.email !== 'string') {
+      throw new UnauthorizedException('El token no contiene un usuario válido');
+    }
+
+    const correo = payload.email.trim();
+    if (!correo) {
+      throw new UnauthorizedException('El token no contiene un usuario válido');
+    }
+
+    return { id, correo };
+  }
+
+  private usuarioDePrueba(): UsuarioToken | undefined {
+    const id = Number(this.configService.get<string>('USUARIO_PRUEBA_ID'));
+    const correo = this.configService
+      .get<string>('USUARIO_PRUEBA_CORREO')
+      ?.trim();
+
+    if (!Number.isSafeInteger(id) || id < 1 || !correo) return undefined;
+    return { id, correo };
   }
 }

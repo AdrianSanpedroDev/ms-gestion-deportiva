@@ -1,0 +1,5 @@
+export enum EstadoBoleto {
+  PENDIENTE_PAGO = 'PENDIENTE_PAGO',
+  PAGADO = 'PAGADO',
+  RECHAZADO = 'RECHAZADO',
+}

@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ApuestaModule } from './apuesta/apuesta.module';
+import { BoletoModule } from './boleto/boleto.module';
 import { NotificacionModule } from './common/notificacion/notificacion.module';
 import { SecurityGuard } from './common/seguridad/security.guard';
 import { DeporteModule } from './deporte/deporte.module';
@@ -15,6 +17,7 @@ import { JugadorModule } from './jugador/jugador.module';
 import { PartidoModule } from './partido/partido.module';
 import { PerfilModule } from './perfil/perfil.module';
 import { TorneoModule } from './torneo/torneo.module';
+import { PagoModule } from './pago/pago.module';
 
 @Module({
   imports: [
@@ -46,6 +49,9 @@ import { TorneoModule } from './torneo/torneo.module';
     PerfilModule,
     FaseModule,
     DesarrolloModule,
+    PagoModule,
+    ApuestaModule,
+    BoletoModule,
   ],
   providers: [
     {

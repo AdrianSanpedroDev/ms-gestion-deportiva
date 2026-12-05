@@ -20,19 +20,28 @@ describe('SecurityGuard', () => {
     authorization?: string,
     path = '/api/torneos/1',
     method = 'GET',
-  ): ExecutionContext =>
-    ({
+    request: Record<string, unknown> = {},
+  ): ExecutionContext => {
+    const httpRequest = {
+      path,
+      method,
+      headers: authorization ? { authorization } : {},
+      ...request,
+    };
+    return ({
       getType: () => 'http',
       getHandler: () => ({}),
       getClass: () => ({}),
       switchToHttp: () => ({
-        getRequest: () => ({
-          path,
-          method,
-          headers: authorization ? { authorization } : {},
-        }),
+        getRequest: () => httpRequest,
       }),
     }) as unknown as ExecutionContext;
+  };
+
+  const tokenValido = () =>
+    `header.${Buffer.from(
+      JSON.stringify({ sub: '12', email: 'hincha@correo.com' }),
+    ).toString('base64url')}.signature`;
 
   beforeEach(() => {
     jest.restoreAllMocks();
@@ -77,25 +86,31 @@ describe('SecurityGuard', () => {
 
   it('permite pasar cuando ms_security responde allowed: true', async () => {
     postSpy.mockResolvedValue({ data: { allowed: true } });
+    const context = makeContext(
+      `Bearer ${tokenValido()}`,
+      '/api/equipos/4',
+      'GET',
+    );
 
-    await expect(
-      guard.canActivate(makeContext('Bearer jwt-valido', '/api/equipos/4', 'GET')),
-    ).resolves.toBe(true);
+    await expect(guard.canActivate(context)).resolves.toBe(true);
 
     expect(postSpy).toHaveBeenCalledWith(
       'http://localhost:8181/api/internal/security/permissions-validation',
       { url: '/api/equipos/4', method: 'GET' },
       expect.objectContaining({
-        headers: { Authorization: 'Bearer jwt-valido' },
+        headers: { Authorization: `Bearer ${tokenValido()}` },
       }),
     );
+    expect(
+      (context.switchToHttp().getRequest() as { usuario?: unknown }).usuario,
+    ).toEqual({ id: 12, correo: 'hincha@correo.com' });
   });
 
   it('lanza 403 cuando ms_security responde allowed: false', async () => {
     postSpy.mockResolvedValue({ data: { allowed: false } });
 
     await expect(
-      guard.canActivate(makeContext('Bearer jwt-valido')),
+      guard.canActivate(makeContext(`Bearer ${tokenValido()}`)),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
@@ -103,7 +118,28 @@ describe('SecurityGuard', () => {
     postSpy.mockRejectedValue(new Error('ECONNREFUSED'));
 
     await expect(
-      guard.canActivate(makeContext('Bearer jwt-valido')),
+      guard.canActivate(makeContext(`Bearer ${tokenValido()}`)),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+
+  it('lanza 401 si el token validado no trae sub y email', async () => {
+    postSpy.mockResolvedValue({ data: { allowed: true } });
+    const token = `header.${Buffer.from(JSON.stringify({ sub: '0' })).toString('base64url')}.signature`;
+
+    await expect(guard.canActivate(makeContext(`Bearer ${token}`))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it('adjunta el usuario local configurado cuando la seguridad está deshabilitada', async () => {
+    configValues.SEGURIDAD_HABILITADA = 'false';
+    configValues.USUARIO_PRUEBA_ID = '22';
+    configValues.USUARIO_PRUEBA_CORREO = ' prueba@correo.com ';
+    const context = makeContext();
+
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(
+      (context.switchToHttp().getRequest() as { usuario?: unknown }).usuario,
+    ).toEqual({ id: 22, correo: 'prueba@correo.com' });
   });
 });
