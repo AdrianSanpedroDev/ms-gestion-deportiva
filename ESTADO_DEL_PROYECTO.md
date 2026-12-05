@@ -27,7 +27,7 @@
 
 | Tarea | Dueño | Estado |
 |---|---|---|
-| Migración `C3PerfilesChat` (`aficionado`, `aficionado_equipo`, `conversacion`, `mensaje`) **va primero** | C | ⬜ |
+| Migración `C3PerfilesChat` (`aficionado`, `aficionado_equipo`, `conversacion`, `mensaje`) **va primero** | C | ✅ |
 | Migración `B3EscenariosSeguimiento` (cambios en `escenario` y `jugador`, `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial`) | B | ⬜ |
 | Migración `A3Pagos` (`metodo_pago` + 4 filas, `metodo_pago_aficionado`, `cuota_partido`, `apuesta`, `boleto`) | A | ⬜ |
 | `src/escenario/**` pasa de A a B | A → B | ⬜ |
@@ -35,7 +35,7 @@
 | Variables nuevas en `.env.example` (21.2) y módulos nuevos en `app.module.ts` | A | ⬜ |
 | Front: `socket.io-client`, `VITE_GESTION_SOCKET_URL`, rutas, menú y permisos (14.3) | A | ⬜ |
 | Cuenta de pruebas de ePayco + **prueba de ngrok y del webhook** | A | ⬜ |
-| Permisos nuevos en el `DatabaseSeeder` de `ms_security` (a `ADMINISTRADOR DEPORTIVO` y `USUARIO INICIAL`) | C | ⬜ |
+| Permisos nuevos en el `DatabaseSeeder` de `ms_security` (a `ADMINISTRADOR DEPORTIVO` y `USUARIO INICIAL`) | C | ✅ |
 
 ---
 
