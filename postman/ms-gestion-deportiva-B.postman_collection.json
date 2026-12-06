@@ -3546,6 +3546,509 @@
           }
         }
       ]
+    },
+    {
+      "name": "GE-01 - Escenarios (solo Postman)",
+      "description": "Contrato: ACUERDOS 15.2 y 17.1. Escenarios padre-hijo: crear, ciclos, capacidad, duplicado, listar, detalle, subescenarios, actualizar, estado y eliminar.",
+      "item": [
+        {
+          "name": "1. Crear Coliseo Mayor capacidad 5000 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Cumple el contrato', function () { const b = pm.response.json(); ['id','nombre','direccion','ciudad','capacidad','activo','escenarioPadre','subescenarios','fechaCreacion'].forEach(function (k) { pm.expect(b).to.have.property(k); }); pm.expect(b.activo).to.eql(true); pm.expect(b.escenarioPadre).to.eql(null); pm.expect(b.subescenarios).to.eql([]); });",
+                  "pm.environment.set('escPadreId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Coliseo Mayor {{sufijo}}\",\n  \"direccion\": \"Cra 23 # 70-50\",\n  \"ciudad\": \"Manizales\",\n  \"capacidad\": 5000\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Crear hijo cancha de tenis 500 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Trae su padre', function () { pm.expect(pm.response.json().escenarioPadre.id).to.eql(Number(pm.environment.get('escPadreId'))); });",
+                  "pm.environment.set('escTenisId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha de tenis {{sufijo}}\",\n  \"ciudad\": \"Manizales\",\n  \"capacidad\": 500,\n  \"escenarioPadreId\": {{escPadreId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Crear hijo cancha de baloncesto 1500 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.environment.set('escBaloncestoId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha de baloncesto {{sufijo}}\",\n  \"ciudad\": \"Manizales\",\n  \"capacidad\": 1500,\n  \"escenarioPadreId\": {{escPadreId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Crear hijo cancha de futsal 800 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.environment.set('escFutsalId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha de futsal {{sufijo}}\",\n  \"ciudad\": \"Manizales\",\n  \"capacidad\": 800,\n  \"escenarioPadreId\": {{escPadreId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "5. Ciclo: el padre quiere ser hijo de su propio hijo (400 INVALID_OPERATION)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('errorCase INVALID_OPERATION', function () { pm.expect(pm.response.json().errorCase).to.eql('INVALID_OPERATION'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escPadreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escPadreId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Coliseo Mayor {{sufijo}}\",\n  \"capacidad\": 5000,\n  \"escenarioPadreId\": {{escTenisId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Capacidad excedida: 2800 + 3000 > 5000 (400 INVALID_OPERATION)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('errorCase INVALID_OPERATION', function () { pm.expect(pm.response.json().errorCase).to.eql('INVALID_OPERATION'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha grande {{sufijo}}\",\n  \"capacidad\": 3000,\n  \"escenarioPadreId\": {{escPadreId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "7. Nombre duplicado (409 ALREADY_EXISTS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('errorCase ALREADY_EXISTS', function () { pm.expect(pm.response.json().errorCase).to.eql('ALREADY_EXISTS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Coliseo Mayor {{sufijo}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Listar solo principales (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Todos sin padre y el coliseo esta en la lista', function () { const l = pm.response.json(); pm.expect(l).to.be.an('array'); l.forEach(function (e) { pm.expect(e.escenarioPadre).to.eql(null); }); pm.expect(l.some(function (e) { return e.id === Number(pm.environment.get('escPadreId')); })).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios?soloPrincipales=true&activo=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios?soloPrincipales=true&activo=true"
+              ]
+            }
+          }
+        },
+        {
+          "name": "9. Detalle del Coliseo con subescenarios (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Tiene 3 subescenarios', function () { pm.expect(pm.response.json().subescenarios.length).to.eql(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escPadreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escPadreId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. Listar subescenarios (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Son 3 y todos con el mismo padre', function () { const l = pm.response.json(); pm.expect(l.length).to.eql(3); l.forEach(function (e) { pm.expect(e.escenarioPadre.id).to.eql(Number(pm.environment.get('escPadreId'))); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escPadreId}}/subescenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escPadreId}}",
+                "subescenarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. Actualizar cancha de tenis, capacidad 600 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('capacidad 600', function () { pm.expect(pm.response.json().capacidad).to.eql(600); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escTenisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escTenisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha de tenis {{sufijo}}\",\n  \"direccion\": \"Cra 23 # 70-50\",\n  \"ciudad\": \"Manizales\",\n  \"capacidad\": 600,\n  \"escenarioPadreId\": {{escPadreId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "12. Desactivar cancha de futsal (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('activo false', function () { pm.expect(pm.response.json().activo).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escFutsalId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escFutsalId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "13. Eliminar el Coliseo que tiene hijos (409 HAS_ASSOCIATIONS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('errorCase HAS_ASSOCIATIONS', function () { pm.expect(pm.response.json().errorCase).to.eql('HAS_ASSOCIATIONS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escPadreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escPadreId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "14. Eliminar cancha de futsal, una hoja (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escFutsalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escFutsalId}}"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
