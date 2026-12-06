@@ -1,18 +1,10 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, Unique } from 'typeorm';
+import { PerfilUsuario } from '../../common/entities/perfil-usuario.base';
 import { TipoDocumento } from './tipo-documento.enum';
 
 @Entity('jugador')
 @Unique(['tipoDocumento', 'numeroDocumento'])
-export class Jugador {
-  @PrimaryGeneratedColumn()
-  id!: number;
-
+export class Jugador extends PerfilUsuario {
   @Column({ name: 'tipo_documento', type: 'varchar', length: 20 })
   tipoDocumento!: TipoDocumento;
 
@@ -34,20 +26,7 @@ export class Jugador {
   @Column({ type: 'varchar', length: 20, nullable: true })
   telefono!: string | null;
 
-  @Column({ type: 'boolean', default: true })
-  activo!: boolean;
-
   // Id del usuario en ms_security (ACUERDOS 15.1). null = jugador creado por el admin sin cuenta.
   @Column({ name: 'usuario_id', type: 'int', nullable: true, unique: true })
   usuarioId!: number | null;
-
-  // DATETIME sin microsegundos (precision 0; TypeORM usa 6 por defecto). Llega como Date, no como texto:
-  // el mapper lo pasa a "yyyy-MM-ddTHH:mm:ss" con aFechaHoraIso.
-  @CreateDateColumn({
-    name: 'fecha_creacion',
-    type: 'datetime',
-    precision: 0,
-    default: () => 'CURRENT_TIMESTAMP',
-  })
-  fechaCreacion!: Date;
 }

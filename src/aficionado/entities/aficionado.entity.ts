@@ -1,18 +1,10 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, Unique } from 'typeorm';
+import { PerfilUsuario } from '../../common/entities/perfil-usuario.base';
 
 @Entity('aficionado')
 @Unique(['usuarioId'])
 @Unique(['correo'])
-export class Aficionado {
-  @PrimaryGeneratedColumn()
-  id!: number;
-
+export class Aficionado extends PerfilUsuario {
   @Column({ name: 'usuario_id', type: 'int' })
   usuarioId!: number;
 
@@ -24,15 +16,4 @@ export class Aficionado {
 
   @Column({ type: 'varchar', length: 20, nullable: true })
   telefono!: string | null;
-
-  @Column({ type: 'boolean', default: true })
-  activo!: boolean;
-
-  @CreateDateColumn({
-    name: 'fecha_creacion',
-    type: 'datetime',
-    precision: 0,
-    default: () => 'CURRENT_TIMESTAMP',
-  })
-  fechaCreacion!: Date;
 }
