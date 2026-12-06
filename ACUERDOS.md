@@ -1531,6 +1531,7 @@ Se levantan los cinco procesos:
 | 18/11/2026 | A = Nicolás, B = Adrián, C = Andrei · Adrián crea el repo · entrega el 24/11 · calendario propuesto | Adrián |
 | 21/11/2026 | 5.5: las columnas DATETIME se tipan como `Date` y `aFechaHoraIso` acepta `Date \| string`. Nueva sección 13 con lo que el código de B ya usa (archivos de `common/` y enums con nombre, configuración de `app.module.ts` y `main.ts`, reglas sobre las entidades de B) | Adrián |
 | 04/12/2026 | **Entrega 3:** Parte II (secciones 14 a 22). Reparto A = Pagos, B = Sockets y escenarios, C = Chat. `escenario` pasa de A a B. Chat y docker-compose dentro de `ms-gestion-deportiva`. **Propuesta: la validan A y C antes del merge** | Adrián |
+| 06/12/2026 | 15.1: se agrega la clase abstracta `PerfilUsuario` (`src/common/entities/perfil-usuario.base.ts`, sin `@Entity`) de la que heredan `Aficionado` y `Jugador` (Concrete Table Inheritance). Las tablas `aficionado` y `jugador` y sus migraciones no cambian | Equipo (Andrei) |
 
 ---
 
@@ -1656,7 +1657,7 @@ El orden es el de 6.15. `BJugadoresHabilidades` se genera **después** de que `A
 ├── pago/            ← A   MetodoPago, MetodoPagoAficionado
 ├── apuesta/         ← A   CuotaPartido, Apuesta, liquidación
 ├── boleto/          ← A   Boleto, cliente y webhook de ePayco
-└── common/          ← A   + @UsuarioActual() y ajuste del guard para sockets (14.4 y 18.3)
+└── common/          ← A   + @UsuarioActual(), ajuste del guard para sockets (14.4 y 18.3) y PerfilUsuario (15.1)
 scripts/simulador_posiciones.py   ← B   script de Python que manda coordenadas (18.1)
 docker-compose.yml, Dockerfile    ← Por asignar (21)
 ```
@@ -1694,11 +1695,13 @@ Las convenciones son las de la sección 6 (`snake_case`, `id` autoincremental, F
 
 ### 15.1 Usuario base con perfiles hincha y jugador (C, con una columna de B)
 
-El **Usuario base** vive en `ms_security` (correo, contraseña, roles). En `ms-gestion-deportiva` cada perfil es una tabla que apunta a ese usuario por `usuario_id`. **Se usa composición, no herencia de TypeORM**, porque una persona puede tener **los dos** perfiles a la vez (caso Dairo Moreno: jugador y también hincha del Once Caldas). Con herencia en una sola tabla, una fila solo podría ser de un tipo.
+El **Usuario base** vive en `ms_security` (correo, contraseña, roles). En `ms-gestion-deportiva` se modela herencia de perfiles mediante la clase abstracta **`PerfilUsuario`** (`src/common/entities/perfil-usuario.base.ts`, **sin `@Entity`**, patrón *Concrete Table Inheritance*): define los atributos comunes (`id`, `usuarioId`, `activo`, `fechaCreacion`) y de ella heredan `Aficionado` y `Jugador` (`extends PerfilUsuario`). En MySQL cada perfil conserva su propia tabla (`aficionado` y `jugador`) y apunta al usuario por `usuario_id`, en lugar de usar *Single Table Inheritance*, porque una persona puede tener **los dos** perfiles a la vez (caso Dairo Moreno: jugador y también hincha del Once Caldas). En `PerfilUsuario`, `usuarioId` es `abstract` para que `Aficionado` lo mapee como `NOT NULL` y `Jugador` como `NULL` (jugador creado por el administrador sin cuenta).
 
 ```
-Usuario (ms_security) ──1:0..1── Aficionado (perfil hincha, C)
-          └───────────1:0..1── Jugador     (perfil jugador, B: columna usuario_id)
+Usuario (ms_security)
+   ├──1:0..1── Aficionado (tabla aficionado, C) ──┐
+   │                                              ├── extends PerfilUsuario (abstract, sin @Entity)
+   └──1:0..1── Jugador    (tabla jugador, B)    ──┘
 ```
 
 **`aficionado` (C)**
