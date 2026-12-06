@@ -3,7 +3,7 @@
 > Tablero de avance **del equipo**. El contrato (rutas, tablas, reglas, dueños) está en [`ACUERDOS.md`](./ACUERDOS.md), **Parte II (secciones 14 a 22)**. Las historias están en [`HISTORIAS_USUARIO.md`](./HISTORIAS_USUARIO.md). Aquí solo se marca **qué está hecho y qué bloquea a quién**.
 > **Sustentación por equipos e individual: miércoles 09/12/2026.** · A = Nicolás (Pagos) · B = Adrián (Sockets y escenarios) · C = Andrei (Chat)
 
-**Última actualización:** 06/12/2026 · por Adrián (Fase 0 de B + filas de A y C según `main`)
+**Última actualización:** 06/12/2026 · por Adrián (GE-01 escenarios)
 
 **Leyenda:** ✅ hecho · 🔀 en PR · 🟡 en curso (rama o local) · ⬜ pendiente · ⛔ bloqueado
 
@@ -48,7 +48,7 @@
 | GE-05 | Equipos de interés | C | ✅ | ⬜ | ⬜ `/mis-equipos` | ⬜ | ⬜ |
 | GC-08 | Desarrollo del torneo | C | ✅ | ✅ (Entrega 2) | ✅ `/torneos/:id/desarrollo` | ✅ | ✅ — ⬜ verificar en Docker |
 | GC-09 | Seguimiento del partido (pizarra) | B | 🔀 | ⬜ REST + gateway `/seguimiento` + script Python | ⬜ `/partidos/:id/pizarra` | ⬜ | ⬜ |
-| GE-01 | Escenarios (padre-hijo) | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
+| GE-01 | Escenarios (padre-hijo) | B | ✅ | 🔀 `feature/B-escenarios` (7 rutas, probado en vivo) | — *(Solo Postman)* | ✅ (Seeder) | ✅ |
 | GE-02 | Escenarios ↔ torneos | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
 | GE-03 | Localidades | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
 | GC-10 | Métodos de pago | A | ✅ | 🟡 | — *(Solo Postman)* | ⬜ | ⬜ |
@@ -78,7 +78,7 @@
 | Quién espera | Qué necesita | De quién | Estado |
 |---|---|---|---|
 | A (GC-10, GC-11, GE-04) y C (GE-05) | Tabla y entidad `aficionado` | C | ✅ |
-| A (GE-04) | CRUD de escenarios y `localidad` (GE-01, GE-03) | B | 🟡 Tabla `localidad` lista (PR de Fase 0); el CRUD es lo siguiente de B |
+| A (GE-04) | CRUD de escenarios y `localidad` (GE-01, GE-03) | B | 🟡 GE-01 en PR; GE-03 es lo siguiente |
 | A (GC-11, GE-04) | Métodos de pago (GC-10) | A | ⬜ |
 | B (GC-09) y C (GH-01) | Guard ajustado para sockets (18.3) | A | ✅ |
 | A y C ("mis" rutas) | `@UsuarioActual()` (14.4) | A | ✅ |
@@ -92,6 +92,7 @@
 
 | Fecha | Quién | Avance |
 |---|---|---|
+| 06/12 | Adrián | **GE-01 Escenarios:** CRUD padre-hijo (7 rutas de 17.1): sin ciclos, capacidad de hijos ≤ padre, eliminar solo sin hijos/torneos/partidos/localidades (409 con detalle). 1082 pruebas, probado en vivo y carpeta de Postman. |
 | 06/12 | Adrián | **Fase 0 de B:** migración `B3EscenariosSeguimiento` (columnas nuevas en `escenario` y `jugador.usuario_id`; tablas `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial`) + entidades. Probado en local: `migration:run` C3 → B3 → **A3Pagos OK** (ya no falla la FK de `boleto` a `localidad`), revert/run OK, 977 pruebas en verde. **Después del merge: `git pull` + `npm run migration:run`.** |
 | 04/12 | Adrián | **Arranque de la Entrega 3:** reparto acordado (A = Pagos, B = Sockets y escenarios, C = Chat). Escritos la Parte II de `ACUERDOS.md` (modelo, endpoints, sockets, ePayco, Docker y plan), `HISTORIAS_USUARIO.md` (Anexos 3 y 4 + chat y registro) y este tablero. **Pendiente: que A y C los validen.** |
 | 24/11 | Equipo | Entrega 2 cerrada e integrada (ver historial de git). |
