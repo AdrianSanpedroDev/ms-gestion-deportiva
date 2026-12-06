@@ -15,6 +15,7 @@ import { Jugador } from './entities/jugador.entity';
 import { JugadorMapper } from './mappers/jugador.mapper';
 import { escaparLike } from './utils/consultas';
 import { hoyBogota } from '../common/utils/fechas';
+import type { UsuarioToken } from '../common/seguridad/usuario-token';
 
 @Injectable()
 export class JugadorService {
@@ -53,6 +54,69 @@ export class JugadorService {
     );
     await this.jugadorRepository.save(jugador);
     return JugadorMapper.aResponse(jugador);
+  }
+
+  // ACUERDOS 17.6: el usuario recién registrado crea SU perfil de jugador. El usuario viene del token.
+  async crearMiPerfil(
+    usuario: UsuarioToken | undefined,
+    dto: CrearJugadorDto,
+  ): Promise<JugadorResponseDto> {
+    // 1. Regla: debe haber sesión. Sin usuario no se sabe a quién asociar el perfil.
+    if (!usuario) {
+      throw new ApplicationException(
+        ErrorCase.UNAUTHORIZED,
+        'Debe iniciar sesión para crear su perfil de jugador',
+      );
+    }
+
+    // 2. Regla: un usuario tiene como máximo un perfil de jugador (usuario_id es único).
+    const yaTienePerfil = await this.jugadorRepository.existsBy({
+      usuarioId: usuario.id,
+    });
+    if (yaTienePerfil) {
+      throw new ApplicationException(
+        ErrorCase.ALREADY_EXISTS,
+        'Ya tiene un perfil de jugador',
+      );
+    }
+
+    // 3. Regla: la fecha de nacimiento debe ser pasada.
+    this.validarFechaNacimiento(dto.fechaNacimiento);
+
+    // 4. ¿Ya existe un jugador con ese documento (creado antes por un administrador)?
+    const existente = await this.jugadorRepository.findOneBy({
+      tipoDocumento: dto.tipoDocumento,
+      numeroDocumento: dto.numeroDocumento,
+    });
+
+    let jugador: Jugador;
+    if (existente && existente.usuarioId !== null) {
+      // Camino 3: el documento ya pertenece a otra cuenta.
+      throw new ApplicationException(
+        ErrorCase.ALREADY_EXISTS,
+        'Ese documento ya está asociado a otra cuenta',
+      );
+    } else if (existente) {
+      // Camino 2: ENLAZAR. Es el mismo jugador sin cuenta: se le asigna el usuario y se actualizan sus datos personales.
+      existente.usuarioId = usuario.id;
+      existente.email = usuario.correo;
+      existente.nombres = dto.nombres;
+      existente.apellidos = dto.apellidos;
+      existente.telefono = dto.telefono ?? null;
+      existente.fechaNacimiento = dto.fechaNacimiento;
+      jugador = existente;
+    } else {
+      // Camino 1: CREAR. El email del dto se ignora: siempre sale del token.
+      jugador = this.jugadorRepository.create({
+        ...JugadorMapper.aDatosEntidad(dto),
+        usuarioId: usuario.id,
+        email: usuario.correo,
+      });
+    }
+
+    // Se responde con lo que devuelve save (la entidad ya guardada), mapeada a DTO.
+    const guardado = await this.jugadorRepository.save(jugador);
+    return JugadorMapper.aResponse(guardado);
   }
 
   async listar(filtros: FiltrosJugadorDto): Promise<JugadorResponseDto[]> {

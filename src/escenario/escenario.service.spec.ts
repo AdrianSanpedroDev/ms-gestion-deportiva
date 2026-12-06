@@ -355,7 +355,10 @@ describe('EscenarioService', () => {
 
     it('capacidad null con localidades: se permite y no las consulta', async () => {
       escenarioRepo.findOne.mockResolvedValue(entidad({ id: 1 }));
-      await service.actualizar(1, dto({ escenarioPadreId: null, capacidad: null }));
+      await service.actualizar(
+        1,
+        dto({ escenarioPadreId: null, capacidad: null }),
+      );
       expect(localidadRepo.find).not.toHaveBeenCalled();
     });
 

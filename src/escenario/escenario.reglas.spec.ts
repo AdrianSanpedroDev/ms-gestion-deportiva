@@ -45,7 +45,7 @@ function esOperador(v: unknown): v is { type: string; value: unknown } {
     typeof v === 'object' &&
     v !== null &&
     'type' in v &&
-    typeof (v as { type: unknown }).type === 'string' &&
+    typeof (v as unknown as { type: unknown }).type === 'string' &&
     '_type' in v
   );
 }

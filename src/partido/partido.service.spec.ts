@@ -10,6 +10,7 @@ import { ErrorCase } from '../common/errores/error-case.enum';
 import { CorreoService } from '../common/notificacion/correo.service';
 import { DestinatariosService } from '../common/notificacion/destinatarios.service';
 import { Equipo } from '../equipo/entities/equipo.entity';
+import { EscenarioTorneo } from '../escenario/entities/escenario-torneo.entity';
 import { Escenario } from '../escenario/entities/escenario.entity';
 import { Fase, FaseFinal, Grupo } from '../fase/entities/fase.entity';
 import { GrupoEquipo } from '../fase/entities/grupo-equipo.entity';
@@ -119,7 +120,8 @@ describe('PartidoService', () => {
   const grupoEquipoRepo = { existsBy: jest.fn() };
   const equipoRepo = { findOneBy: jest.fn() };
   const inscripcionRepo = { existsBy: jest.fn() };
-  const escenarioRepo = { findOneBy: jest.fn() };
+  const escenarioRepo = { findOneBy: jest.fn(), findOne: jest.fn() };
+  const escenarioTorneoRepo = { find: jest.fn() };
   const correo = { enviar: jest.fn() };
   const destinatarios = {
     aficionadosDeEquipos: jest.fn(),
@@ -141,6 +143,7 @@ describe('PartidoService', () => {
       Promise.resolve(equiposBD[id] ?? null),
     );
     escenarioRepo.findOneBy.mockResolvedValue(escenarioBase());
+    escenarioTorneoRepo.find.mockResolvedValue([]); // por defecto: torneo sin escenarios asignados
     faseRepo.findOne.mockResolvedValue(grupoBase());
     inscripcionRepo.existsBy.mockResolvedValue(true);
     grupoEquipoRepo.existsBy.mockResolvedValue(true);
@@ -172,6 +175,10 @@ describe('PartidoService', () => {
         { provide: getRepositoryToken(Equipo), useValue: equipoRepo },
         { provide: getRepositoryToken(Inscripcion), useValue: inscripcionRepo },
         { provide: getRepositoryToken(Escenario), useValue: escenarioRepo },
+        {
+          provide: getRepositoryToken(EscenarioTorneo),
+          useValue: escenarioTorneoRepo,
+        },
         { provide: CorreoService, useValue: correo },
         { provide: DestinatariosService, useValue: destinatarios },
       ],
@@ -541,6 +548,53 @@ describe('PartidoService', () => {
         });
       });
 
+      // HU-GE-02: escenario del partido vs escenarios asignados al torneo (15.3).
+      describe('escenario asignado al torneo', () => {
+        const asignado = (id: number) => ({ escenario: { id } });
+
+        it('torneo sin escenarios asignados: sin restricción', async () => {
+          await expect(service.crear(3, dtoBase())).resolves.toMatchObject({
+            id: 20,
+          });
+          expect(escenarioTorneoRepo.find).toHaveBeenCalledTimes(1);
+        });
+
+        it('el escenario es uno de los asignados: lo permite', async () => {
+          escenarioTorneoRepo.find.mockResolvedValue([asignado(1)]);
+          await expect(service.crear(3, dtoBase())).resolves.toMatchObject({
+            id: 20,
+          });
+        });
+
+        it('el escenario es hijo de uno asignado: lo permite', async () => {
+          escenarioTorneoRepo.find.mockResolvedValue([asignado(7)]);
+          escenarioRepo.findOne.mockResolvedValue({
+            id: 1,
+            escenarioPadre: { id: 7 },
+          });
+          await expect(service.crear(3, dtoBase())).resolves.toMatchObject({
+            id: 20,
+          });
+        });
+
+        it('el escenario no está asignado ni es descendiente: INVALID_OPERATION', async () => {
+          escenarioTorneoRepo.find.mockResolvedValue([asignado(7)]);
+          escenarioRepo.findOne.mockResolvedValue({
+            id: 1,
+            escenarioPadre: null,
+          });
+          await rechaza(
+            service.crear(3, dtoBase()),
+            ErrorCase.INVALID_OPERATION,
+          );
+        });
+
+        it('sin escenario en el partido no consulta las asignaciones', async () => {
+          await service.crear(3, dtoBase({ escenarioId: null }));
+          expect(escenarioTorneoRepo.find).not.toHaveBeenCalled();
+        });
+      });
+
       it('sin escenarioId guarda el partido con escenario null', async () => {
         const r = await service.crear(3, dtoBase({ escenarioId: null }));
         expect(partidoRepo.save.mock.calls[0][0].escenario).toBeNull();
@@ -831,6 +885,25 @@ describe('PartidoService', () => {
         expect(partidoRepo.save).toHaveBeenCalledTimes(1);
       },
     );
+
+    it('escenario no asignado al torneo → INVALID_OPERATION y no guarda', async () => {
+      partidoRepo.findOne.mockResolvedValue(partidoBase());
+      escenarioTorneoRepo.find.mockResolvedValue([{ escenario: { id: 7 } }]);
+      escenarioRepo.findOne.mockResolvedValue({ id: 1, escenarioPadre: null });
+      await esperarErrorCase(
+        service.actualizar(20, dtoBase()),
+        ErrorCase.INVALID_OPERATION,
+      );
+      expect(partidoRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('escenario asignado al torneo: permite actualizar', async () => {
+      partidoRepo.findOne.mockResolvedValue(partidoBase());
+      escenarioTorneoRepo.find.mockResolvedValue([{ escenario: { id: 1 } }]);
+      await expect(service.actualizar(20, dtoBase())).resolves.toMatchObject({
+        id: 20,
+      });
+    });
 
     it('escenarioId: null quita el escenario del partido', async () => {
       partidoRepo.findOne.mockResolvedValue(partidoBase());

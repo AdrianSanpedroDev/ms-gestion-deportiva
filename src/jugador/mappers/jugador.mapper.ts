@@ -33,6 +33,7 @@ export class JugadorMapper {
       edad: JugadorMapper.calcularEdad(jugador.fechaNacimiento, hoyBogota()),
       email: jugador.email ?? null, // el contrato siempre trae la clave, aunque sea null
       telefono: jugador.telefono ?? null,
+      usuarioId: jugador.usuarioId ?? null, // null = jugador sin cuenta
       activo: jugador.activo,
       fechaCreacion: aFechaHoraIso(jugador.fechaCreacion), // Date → "2026-11-20T10:00:00"
     };
