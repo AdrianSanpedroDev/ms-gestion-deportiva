@@ -12,6 +12,8 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { UsuarioActual } from '../common/seguridad/usuario-actual.decorator';
+import type { UsuarioToken } from '../common/seguridad/usuario-token';
 import { EstadoDto } from '../common/dto/estado.dto';
 import { ActualizarJugadorDto } from './dto/actualizar-jugador.dto';
 import { CrearJugadorDto } from './dto/crear-jugador.dto';
@@ -28,6 +30,15 @@ export class JugadorController {
   @Post() // 201 por defecto en los POST de Nest
   crear(@Body() dto: CrearJugadorDto): Promise<JugadorResponseDto> {
     return this.jugadorService.crear(dto);
+  }
+
+  // ACUERDOS 17.6: el usuario sale del token (@UsuarioActual), nunca del body. Va antes de las rutas con :id.
+  @Post('mi-perfil')
+  crearMiPerfil(
+    @UsuarioActual() usuario: UsuarioToken | undefined,
+    @Body() dto: CrearJugadorDto,
+  ): Promise<JugadorResponseDto> {
+    return this.jugadorService.crearMiPerfil(usuario, dto);
   }
 
   @Get()

@@ -114,6 +114,7 @@ describe('JugadorMapper', () => {
         edad: 24,
         email: 'juan@correo.com',
         telefono: '3001234567',
+        usuarioId: null,
         activo: true,
         fechaCreacion: '2026-11-20T10:00:00',
       });
@@ -162,6 +163,7 @@ describe('JugadorMapper', () => {
           'edad',
           'email',
           'telefono',
+          'usuarioId',
           'activo',
           'fechaCreacion',
         ].sort(),

@@ -11,6 +11,7 @@ export class JugadorResponseDto {
   edad!: number;
   email!: string | null;
   telefono!: string | null;
+  usuarioId!: number | null;
   activo!: boolean;
   fechaCreacion!: string;
 }

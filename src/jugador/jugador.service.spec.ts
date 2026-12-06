@@ -41,6 +41,7 @@ const entidad = (extra: Partial<Jugador> = {}): Jugador =>
     fechaNacimiento: '2000-01-01',
     email: null,
     telefono: null,
+    usuarioId: null,
     activo: true,
     // TypeORM 1.1.2 entrega las columnas DATETIME como Date (hidrata con new Date(texto), hora local).
     fechaCreacion: new Date('2026-01-01 10:00:00'),
@@ -234,6 +235,83 @@ describe('JugadorService', () => {
       const datos = repo.create.mock.calls[0][0];
       expect(datos).not.toHaveProperty('id');
       expect(datos).not.toHaveProperty('activo');
+    });
+  });
+
+  describe('crearMiPerfil', () => {
+    const usuario = { id: 55, correo: 'token@correo.com' };
+
+    it('sin usuario lanza UNAUTHORIZED', async () => {
+      await esperarErrorCase(
+        service.crearMiPerfil(undefined, crearDto()),
+        ErrorCase.UNAUTHORIZED,
+      );
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('lanza ALREADY_EXISTS si el usuario ya tiene perfil', async () => {
+      repo.existsBy.mockResolvedValue(true);
+      await esperarErrorCase(
+        service.crearMiPerfil(usuario, crearDto()),
+        ErrorCase.ALREADY_EXISTS,
+      );
+      expect(repo.existsBy).toHaveBeenCalledWith({ usuarioId: 55 });
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('crea un jugador nuevo con usuarioId y email del token', async () => {
+      repo.existsBy.mockResolvedValue(false);
+      repo.findOneBy.mockResolvedValue(null);
+
+      const r = await service.crearMiPerfil(
+        usuario,
+        crearDto({ email: 'otro@dto.com' }),
+      );
+
+      expect(repo.save).toHaveBeenCalledTimes(1);
+      expect(r.usuarioId).toBe(55);
+      expect(r.email).toBe('token@correo.com'); // el del dto se ignora
+    });
+
+    it('enlaza un jugador existente sin cuenta', async () => {
+      repo.existsBy.mockResolvedValue(false);
+      repo.findOneBy.mockResolvedValue(entidad({ usuarioId: null }));
+
+      const r = await service.crearMiPerfil(
+        usuario,
+        crearDto({ nombres: 'Juanito', telefono: '300' }),
+      );
+
+      expect(repo.create).not.toHaveBeenCalled();
+      expect(repo.save).toHaveBeenCalledTimes(1);
+      expect(r).toMatchObject({
+        id: 7,
+        usuarioId: 55,
+        email: 'token@correo.com',
+        nombres: 'Juanito',
+        telefono: '300',
+      });
+    });
+
+    it('lanza ALREADY_EXISTS si el documento es de otra cuenta', async () => {
+      repo.existsBy.mockResolvedValue(false);
+      repo.findOneBy.mockResolvedValue(entidad({ usuarioId: 99 }));
+      await esperarErrorCase(
+        service.crearMiPerfil(usuario, crearDto()),
+        ErrorCase.ALREADY_EXISTS,
+      );
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('lanza INVALID_OPERATION si la fecha de nacimiento es hoy', async () => {
+      repo.existsBy.mockResolvedValue(false);
+      await esperarErrorCase(
+        service.crearMiPerfil(
+          usuario,
+          crearDto({ fechaNacimiento: '2026-06-15' }),
+        ),
+        ErrorCase.INVALID_OPERATION,
+      );
     });
   });
 
