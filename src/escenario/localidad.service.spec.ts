@@ -209,10 +209,7 @@ describe('LocalidadService', () => {
 
     it('inexistente → NOT_FOUND', async () => {
       localidadRepo.findOne.mockResolvedValue(null);
-      await esperarErrorCase(
-        service.actualizar(5, dto()),
-        ErrorCase.NOT_FOUND,
-      );
+      await esperarErrorCase(service.actualizar(5, dto()), ErrorCase.NOT_FOUND);
     });
 
     it('el duplicado se busca excluyendo a la propia localidad (Not(id))', async () => {

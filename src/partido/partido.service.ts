@@ -12,6 +12,7 @@ import { CorreoService } from '../common/notificacion/correo.service';
 import { DestinatariosService } from '../common/notificacion/destinatarios.service';
 // Entidades AJENAS, solo lectura (ACUERDOS 7): findOne*, existsBy. Nunca save/remove ni su Service.
 import { Equipo } from '../equipo/entities/equipo.entity';
+import { EscenarioTorneo } from '../escenario/entities/escenario-torneo.entity';
 import { Escenario } from '../escenario/entities/escenario.entity';
 import { EstadoTorneo } from '../torneo/entities/estado-torneo.enum';
 import { Inscripcion } from '../torneo/entities/inscripcion.entity';
@@ -77,6 +78,9 @@ export class PartidoService {
     private readonly inscripcionRepository: Repository<Inscripcion>,
     @InjectRepository(Escenario)
     private readonly escenarioRepository: Repository<Escenario>,
+    // Escenarios asignados a cada torneo (HU-GE-02): solo lectura, para validar el escenario del partido.
+    @InjectRepository(EscenarioTorneo)
+    private readonly escenarioTorneoRepository: Repository<EscenarioTorneo>,
     // De common/ (A): cualquiera los puede usar. Vienen del NotificacionModule @Global.
     private readonly correoService: CorreoService,
     private readonly destinatariosService: DestinatariosService,
@@ -107,6 +111,7 @@ export class PartidoService {
 
     // 3. Después las reglas comunes (400 y 409): las mismas que en actualizar.
     await this.validarReglasPartido(fase, local, visitante, dto, null);
+    await this.validarEscenarioDelTorneo(torneo.id, escenario);
 
     // 4. Crear (sin tocar la BD) y guardar (INSERT). Un partido nuevo nace PROGRAMADO y sin resultado (6.12).
     const partido = this.partidoRepository.create(
@@ -194,6 +199,7 @@ export class PartidoService {
       dto,
       partido.id,
     );
+    await this.validarEscenarioDelTorneo(partido.fase.torneo.id, escenario);
 
     // 4. Object.assign y NO repository.merge: merge mezcla los datos DENTRO del equipo viejo
     // (no cambia la referencia) y no sabe quitar un escenario (con null deja el anterior).
@@ -543,6 +549,49 @@ export class PartidoService {
       );
     }
     return equipo;
+  }
+
+  // Regla (15.3): si el torneo tiene escenarios asignados, el del partido debe ser uno de ellos
+  // o un DESCENDIENTE (hijo, nieto...) de uno. Sin escenarios asignados no hay restricción.
+  // Vive aquí y no en EscenarioTorneoService porque es una regla DEL PARTIDO: se evalúa al programarlo.
+  private async validarEscenarioDelTorneo(
+    torneoId: number,
+    escenario: Escenario | null,
+  ): Promise<void> {
+    if (escenario === null) {
+      return; // el partido no tiene escenario: nada que validar
+    }
+    const asignaciones = await this.escenarioTorneoRepository.find({
+      where: { torneo: { id: torneoId } },
+      relations: { escenario: true },
+    });
+    if (asignaciones.length === 0) {
+      return; // torneo sin escenarios asignados: sin restricción
+    }
+
+    // Set con los ids de los escenarios asignados (buscar en un Set es directo).
+    const idsAsignados = new Set<number>();
+    for (const asignacion of asignaciones) {
+      idsAsignados.add(asignacion.escenario.id);
+    }
+
+    // Se sube desde el escenario del partido por su padre hasta encontrar uno asignado o llegar a la raíz.
+    let actual: Escenario | null = escenario;
+    while (actual !== null) {
+      if (idsAsignados.has(actual.id)) {
+        return; // el escenario (o un ancestro) está asignado: ok
+      }
+      // Se carga el padre porque findOneBy no trae la relación.
+      const conPadre: Escenario | null = await this.escenarioRepository.findOne(
+        { where: { id: actual.id }, relations: { escenarioPadre: true } },
+      );
+      actual = conPadre ? conPadre.escenarioPadre : null;
+    }
+
+    throw new ApplicationException(
+      ErrorCase.INVALID_OPERATION,
+      `El escenario ${escenario.nombre} no está asignado al torneo`,
+    );
   }
 
   // Escenario de A, opcional ("cuando corresponda"): si no vino (null o undefined), el partido no tiene.

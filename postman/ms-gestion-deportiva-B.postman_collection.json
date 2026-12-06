@@ -4576,6 +4576,364 @@
           }
         }
       ]
+    },
+    {
+      "name": "GE-02 - Escenarios ↔ torneos (solo Postman)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Valores por defecto de la HU-GE-02 (si no están en el entorno)",
+              "if (!pm.environment.get('torneoGe02Id')) { pm.environment.set('torneoGe02Id', '10'); }",
+              "if (!pm.environment.get('escPalograndeId')) { pm.environment.set('escPalograndeId', '6'); }"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "1. Asignar Estadio Palogrande al torneo (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('responde torneo, escenario y fechaAsignacion', function () { var r = pm.response.json(); pm.expect(r.torneo).to.have.property('nombre'); pm.expect(r.escenario).to.have.property('nombre'); pm.expect(r.fechaAsignacion).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/torneos/{{torneoGe02Id}}/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "torneos",
+                "{{torneoGe02Id}}",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"escenarioId\": {{escPalograndeId}}\n}"
+            },
+            "description": "Si el par ya existe de una corrida anterior, retire primero con la petición 6 (o el 409 será ALREADY_EXISTS)."
+          }
+        },
+        {
+          "name": "2. Asignar de nuevo el mismo escenario (409 ALREADY_EXISTS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('errorCase ALREADY_EXISTS', function () { pm.expect(pm.response.json().errorCase).to.eql('ALREADY_EXISTS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/torneos/{{torneoGe02Id}}/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "torneos",
+                "{{torneoGe02Id}}",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"escenarioId\": {{escPalograndeId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Asignar escenario inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('errorCase NOT_FOUND', function () { pm.expect(pm.response.json().errorCase).to.eql('NOT_FOUND'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/torneos/{{torneoGe02Id}}/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "torneos",
+                "{{torneoGe02Id}}",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"escenarioId\": 999999\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Listar escenarios del torneo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('es un arreglo', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/torneos/{{torneoGe02Id}}/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "torneos",
+                "{{torneoGe02Id}}",
+                "escenarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Listar torneos del escenario (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('es un arreglo', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escPalograndeId}}/torneos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escPalograndeId}}",
+                "torneos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Retirar con partido programado o en juego (409 HAS_ASSOCIATIONS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('errorCase HAS_ASSOCIATIONS', function () { pm.expect(pm.response.json().errorCase).to.eql('HAS_ASSOCIATIONS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/torneos/{{torneoGe02Id}}/escenarios/{{escPalograndeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "torneos",
+                "{{torneoGe02Id}}",
+                "escenarios",
+                "{{escPalograndeId}}"
+              ]
+            },
+            "description": "Requiere un partido PROGRAMADO o EN_JUEGO del torneo en este escenario (datos de la HU-GC-06). Si no hay, responde 200 y retira la asignación."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mi perfil jugador",
+      "item": [
+        {
+          "name": "15. Crear mi perfil de jugador (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Trae usuarioId y el email sale del token', function () { const b = pm.response.json(); pm.expect(b).to.have.property('usuarioId'); pm.expect(b.usuarioId).to.not.eql(null); pm.expect(b.email).to.not.eql('ignorado@dto.com'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/jugadores/mi-perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jugadores",
+                "mi-perfil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"MP{{sufijo}}1\",\n  \"nombres\": \"Dairo\",\n  \"apellidos\": \"Mi Perfil\",\n  \"fechaNacimiento\": \"2000-05-10\",\n  \"email\": \"ignorado@dto.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "16. Repetir mi perfil (409 ya tiene perfil)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('errorCase ALREADY_EXISTS', function () { pm.expect(pm.response.json().errorCase).to.eql('ALREADY_EXISTS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/jugadores/mi-perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jugadores",
+                "mi-perfil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"MP{{sufijo}}1\",\n  \"nombres\": \"Dairo\",\n  \"apellidos\": \"Mi Perfil\",\n  \"fechaNacimiento\": \"2000-05-10\"\n}"
+            }
+          }
+        },
+        {
+          "name": "17. Mi perfil sin token (401 si la seguridad está activa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/jugadores/mi-perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jugadores",
+                "mi-perfil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"MP{{sufijo}}2\",\n  \"nombres\": \"Sin\",\n  \"apellidos\": \"Token\",\n  \"fechaNacimiento\": \"2000-05-10\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

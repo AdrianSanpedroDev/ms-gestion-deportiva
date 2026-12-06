@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Equipo } from '../equipo/entities/equipo.entity';
+import { EscenarioTorneo } from '../escenario/entities/escenario-torneo.entity';
 import { Escenario } from '../escenario/entities/escenario.entity';
 import { Inscripcion } from '../torneo/entities/inscripcion.entity';
 import { Fase, FaseFinal, Grupo } from '../fase/entities/fase.entity';
@@ -37,6 +38,7 @@ import { ResultadoController } from './resultado.controller';
       Equipo,
       Inscripcion,
       Escenario,
+      EscenarioTorneo,
     ]),
   ],
   controllers: [PartidoController, ResultadoController, AnotacionController],
