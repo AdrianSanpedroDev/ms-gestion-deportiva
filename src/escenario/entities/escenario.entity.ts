@@ -1,5 +1,6 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -22,6 +23,21 @@ export class Escenario {
 
   @Column({ type: 'int', nullable: true })
   capacidad!: number | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  ciudad!: string | null;
+
+  @Column({ type: 'boolean', default: true })
+  activo!: boolean;
+
+  // DATETIME sin microsegundos; las filas viejas recibieron CURRENT_TIMESTAMP en la migración.
+  @CreateDateColumn({
+    name: 'fecha_creacion',
+    type: 'datetime',
+    precision: 0,
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  fechaCreacion!: Date;
 
   @ManyToOne(() => Escenario, (escenario) => escenario.subescenarios, {
     nullable: true,
