@@ -3,7 +3,7 @@
 > Tablero de avance **del equipo**. El contrato (rutas, tablas, reglas, dueños) está en [`ACUERDOS.md`](./ACUERDOS.md), **Parte II (secciones 14 a 22)**. Las historias están en [`HISTORIAS_USUARIO.md`](./HISTORIAS_USUARIO.md). Aquí solo se marca **qué está hecho y qué bloquea a quién**.
 > **Sustentación por equipos e individual: miércoles 09/12/2026.** · A = Nicolás (Pagos) · B = Adrián (Sockets y escenarios) · C = Andrei (Chat)
 
-**Última actualización:** 06/12/2026 · por Adrián (GE-03 localidades)
+**Última actualización:** 06/12/2026 · por Adrián (GE-02 + mi-perfil)
 
 **Leyenda:** ✅ hecho · 🔀 en PR · 🟡 en curso (rama o local) · ⬜ pendiente · ⛔ bloqueado
 
@@ -43,14 +43,14 @@
 
 | HU | Nombre | Dueño | Ent | API | Front | Perm | PM |
 |---|---|---|---|---|---|---|---|
-| — | Registro y perfiles hincha/jugador | C (+ B `POST /jugadores/mi-perfil`) | ✅ `aficionado` (C) · 🔀 `jugador.usuario_id` (B) | ⬜ | ⬜ `/registro`, `/mi-perfil` | ⬜ | ⬜ |
+| — | Registro y perfiles hincha/jugador | C (+ B `POST /jugadores/mi-perfil`) | ✅ (herencia `PerfilUsuario`, PR #12) | 🔀 B: `POST /api/jugadores/mi-perfil` en PR | ⬜ `/registro`, `/mi-perfil` | ✅ | ✅ |
 | GH-01 | Chat individual (sockets) | C | ✅ | ⬜ REST + gateway `/chat` | ⬜ `/chat` | ⬜ | ⬜ |
 | GE-05 | Equipos de interés | C | ✅ | ⬜ | ⬜ `/mis-equipos` | ⬜ | ⬜ |
 | GC-08 | Desarrollo del torneo | C | ✅ | ✅ (Entrega 2) | ✅ `/torneos/:id/desarrollo` | ✅ | ✅ — ⬜ verificar en Docker |
 | GC-09 | Seguimiento del partido (pizarra) | B | 🔀 | ⬜ REST + gateway `/seguimiento` + script Python | ⬜ `/partidos/:id/pizarra` | ⬜ | ⬜ |
 | GE-01 | Escenarios (padre-hijo) | B | ✅ | ✅ (PR #13) | — *(Solo Postman)* | ✅ (Seeder) | ✅ |
-| GE-02 | Escenarios ↔ torneos | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
-| GE-03 | Localidades | B | ✅ | 🔀 `feature/B-localidades` (6 rutas, probado con `localidades-disponibles` de A) | — *(Solo Postman)* | ✅ (Seeder) | ✅ |
+| GE-02 | Escenarios ↔ torneos | B | ✅ | 🔀 `feature/B-torneos-miperfil` (4 rutas + regla en partidos) | — *(Solo Postman)* | ✅ (Seeder) | ✅ |
+| GE-03 | Localidades | B | ✅ | ✅ (PR #14) | — *(Solo Postman)* | ✅ (Seeder) | ✅ |
 | GC-10 | Métodos de pago | A | ✅ | 🟡 | — *(Solo Postman)* | ⬜ | ⬜ |
 | GC-11 | Apuestas (cuota congelada, liquidación única) | A | ✅ | 🟡 | ⬜ `/apuestas`, `/mis-apuestas` | ⬜ | ⬜ |
 | GE-04 | Venta de entradas (ePayco + webhook) | A | ✅ | 🟡 | ⬜ `/entradas`, `/mis-entradas` | ⬜ | ⬜ |
@@ -78,11 +78,11 @@
 | Quién espera | Qué necesita | De quién | Estado |
 |---|---|---|---|
 | A (GC-10, GC-11, GE-04) y C (GE-05) | Tabla y entidad `aficionado` | C | ✅ |
-| A (GE-04) | CRUD de escenarios y `localidad` (GE-01, GE-03) | B | 🔀 GE-01 ✅ en `main`; GE-03 en PR (probado contra `localidades-disponibles`) |
+| A (GE-04) | CRUD de escenarios y `localidad` (GE-01, GE-03) | B | ✅ en `main` (PR #13 y #14) |
 | A (GC-11, GE-04) | Métodos de pago (GC-10) | A | ⬜ |
 | B (GC-09) y C (GH-01) | Guard ajustado para sockets (18.3) | A | ✅ |
 | A y C ("mis" rutas) | `@UsuarioActual()` (14.4) | A | ✅ |
-| C (registro como jugador) | `jugador.usuario_id` + `POST /api/jugadores/mi-perfil` | B | 🟡 Columna lista (PR de Fase 0); falta el endpoint |
+| C (registro como jugador) | `jugador.usuario_id` + `POST /api/jugadores/mi-perfil` | B | 🔀 en PR (`feature/B-torneos-miperfil`) |
 | Todos | Permisos nuevos en el Seeder | C | ✅ |
 | Todos (Fase 2) | Dueño de Docker | Grupo | ⛔ sin asignar |
 
@@ -92,6 +92,7 @@
 
 | Fecha | Quién | Avance |
 |---|---|---|
+| 06/12 | Adrián | **GE-02 + mi-perfil:** asignar/listar/retirar escenarios de un torneo (409 si hay partidos programados o en juego) y regla nueva: si el torneo tiene escenarios asignados, el partido debe jugarse en uno de ellos o en un subescenario. `POST /api/jugadores/mi-perfil` crea o enlaza el jugador con el usuario del token. |
 | 06/12 | Adrián | **GE-03 Localidades:** CRUD de 6 rutas (17.3): nombre único por escenario, suma de aforos ≤ capacidad del escenario, eliminar solo sin boletos. Probado contra `GET /api/partidos/{id}/localidades-disponibles` de A: OK. |
 | 06/12 | Adrián | **GE-01 Escenarios:** CRUD padre-hijo (7 rutas de 17.1): sin ciclos, capacidad de hijos ≤ padre, eliminar solo sin hijos/torneos/partidos/localidades (409 con detalle). 1082 pruebas, probado en vivo y carpeta de Postman. |
 | 06/12 | Adrián | **Fase 0 de B:** migración `B3EscenariosSeguimiento` (columnas nuevas en `escenario` y `jugador.usuario_id`; tablas `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial`) + entidades. Probado en local: `migration:run` C3 → B3 → **A3Pagos OK** (ya no falla la FK de `boleto` a `localidad`), revert/run OK, 977 pruebas en verde. **Después del merge: `git pull` + `npm run migration:run`.** |
