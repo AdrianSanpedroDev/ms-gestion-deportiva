@@ -3,7 +3,7 @@
 > Tablero de avance **del equipo**. El contrato (rutas, tablas, reglas, dueños) está en [`ACUERDOS.md`](./ACUERDOS.md), **Parte II (secciones 14 a 22)**. Las historias están en [`HISTORIAS_USUARIO.md`](./HISTORIAS_USUARIO.md). Aquí solo se marca **qué está hecho y qué bloquea a quién**.
 > **Sustentación por equipos e individual: miércoles 09/12/2026.** · A = Nicolás (Pagos) · B = Adrián (Sockets y escenarios) · C = Andrei (Chat)
 
-**Última actualización:** 04/12/2026 · por Adrián (tablero inicial de la Entrega 3)
+**Última actualización:** 06/12/2026 · por Adrián (Fase 0 de B + filas de A y C según `main`)
 
 **Leyenda:** ✅ hecho · 🔀 en PR · 🟡 en curso (rama o local) · ⬜ pendiente · ⛔ bloqueado
 
@@ -16,8 +16,8 @@
 | Fase | Plan (ACUERDOS 22) | Estado real |
 |---|---|---|
 | Acuerdos | Vie 04/12 | 🟡 Parte II de `ACUERDOS.md`, `HISTORIAS_USUARIO.md` y este tablero escritos por B. **Falta que A y C los validen** |
-| 0: migraciones, `common/` y Seeder | Sáb 05/12 | ⬜ |
-| 1: HU en paralelo | Sáb 05 – Lun 07/12 | ⬜ |
+| 0: migraciones, `common/` y Seeder | Sáb 05/12 | 🟡 Migraciones C3, B3 y A3 listas (B3 en PR). Falta lo del front de A y ePayco/ngrok |
+| 1: HU en paralelo | Sáb 05 – Lun 07/12 | 🟡 A avanzó GC-10, GC-11 y GE-04 (parcial) |
 | 2: Docker, integración y videos | Mar 08/12 | ⬜ |
 | Sustentación | Mié 09/12 | ⬜ |
 
@@ -28,11 +28,11 @@
 | Tarea | Dueño | Estado |
 |---|---|---|
 | Migración `C3PerfilesChat` (`aficionado`, `aficionado_equipo`, `conversacion`, `mensaje`) **va primero** | C | ✅ |
-| Migración `B3EscenariosSeguimiento` (cambios en `escenario` y `jugador`, `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial`) | B | ⬜ |
-| Migración `A3Pagos` (`metodo_pago` + 4 filas, `metodo_pago_aficionado`, `cuota_partido`, `apuesta`, `boleto`) | A | ⬜ |
-| `src/escenario/**` pasa de A a B | A → B | ⬜ |
-| Guard: `context.getType() !== 'http'` (18.3) + `request.usuario` y `@UsuarioActual()` (14.4) | A (`common/`) | ⬜ |
-| Variables nuevas en `.env.example` (21.2) y módulos nuevos en `app.module.ts` | A | ⬜ |
+| Migración `B3EscenariosSeguimiento` (cambios en `escenario` y `jugador`, `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial`) | B | 🔀 `feature/B-fase0-escenarios` (con `migration:run` C3 → B3 → A3 probado en local) |
+| Migración `A3Pagos` (`metodo_pago` + 4 filas, `metodo_pago_aficionado`, `cuota_partido`, `apuesta`, `boleto`) | A | ✅ (en `main`; corre solo después de B3 porque `boleto` apunta a `localidad`) |
+| `src/escenario/**` pasa de A a B | A → B | 🔀 B ya trabaja la carpeta en `feature/B-fase0-escenarios` |
+| Guard: `context.getType() !== 'http'` (18.3) + `request.usuario` y `@UsuarioActual()` (14.4) | A (`common/`) | ✅ |
+| Variables nuevas en `.env.example` (21.2) y módulos nuevos en `app.module.ts` | A | 🟡 Falta `SIMULADOR_API_KEY` en `.env.example` y registrar `AficionadoModule`, `ChatModule` (y luego `SeguimientoModule`) |
 | Front: `socket.io-client`, `VITE_GESTION_SOCKET_URL`, rutas, menú y permisos (14.3) | A | ⬜ |
 | Cuenta de pruebas de ePayco + **prueba de ngrok y del webhook** | A | ⬜ |
 | Permisos nuevos en el `DatabaseSeeder` de `ms_security` (a `ADMINISTRADOR DEPORTIVO` y `USUARIO INICIAL`) | C | ✅ |
@@ -43,17 +43,17 @@
 
 | HU | Nombre | Dueño | Ent | API | Front | Perm | PM |
 |---|---|---|---|---|---|---|---|
-| — | Registro y perfiles hincha/jugador | C (+ B `POST /jugadores/mi-perfil`) | ⬜ | ⬜ | ⬜ `/registro`, `/mi-perfil` | ⬜ | ⬜ |
-| GH-01 | Chat individual (sockets) | C | ⬜ | ⬜ REST + gateway `/chat` | ⬜ `/chat` | ⬜ | ⬜ |
-| GE-05 | Equipos de interés | C | ⬜ | ⬜ | ⬜ `/mis-equipos` | ⬜ | ⬜ |
+| — | Registro y perfiles hincha/jugador | C (+ B `POST /jugadores/mi-perfil`) | ✅ `aficionado` (C) · 🔀 `jugador.usuario_id` (B) | ⬜ | ⬜ `/registro`, `/mi-perfil` | ⬜ | ⬜ |
+| GH-01 | Chat individual (sockets) | C | ✅ | ⬜ REST + gateway `/chat` | ⬜ `/chat` | ⬜ | ⬜ |
+| GE-05 | Equipos de interés | C | ✅ | ⬜ | ⬜ `/mis-equipos` | ⬜ | ⬜ |
 | GC-08 | Desarrollo del torneo | C | ✅ | ✅ (Entrega 2) | ✅ `/torneos/:id/desarrollo` | ✅ | ✅ — ⬜ verificar en Docker |
-| GC-09 | Seguimiento del partido (pizarra) | B | ⬜ | ⬜ REST + gateway `/seguimiento` + script Python | ⬜ `/partidos/:id/pizarra` | ⬜ | ⬜ |
-| GE-01 | Escenarios (padre-hijo) | B | ⬜ | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
-| GE-02 | Escenarios ↔ torneos | B | ⬜ | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
-| GE-03 | Localidades | B | ⬜ | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
-| GC-10 | Métodos de pago | A | ⬜ | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
-| GC-11 | Apuestas (cuota congelada, liquidación única) | A | ⬜ | ⬜ | ⬜ `/apuestas`, `/mis-apuestas` | ⬜ | ⬜ |
-| GE-04 | Venta de entradas (ePayco + webhook) | A | ⬜ | ⬜ | ⬜ `/entradas`, `/mis-entradas` | ⬜ | ⬜ |
+| GC-09 | Seguimiento del partido (pizarra) | B | 🔀 | ⬜ REST + gateway `/seguimiento` + script Python | ⬜ `/partidos/:id/pizarra` | ⬜ | ⬜ |
+| GE-01 | Escenarios (padre-hijo) | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
+| GE-02 | Escenarios ↔ torneos | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
+| GE-03 | Localidades | B | 🔀 | ⬜ | — *(Solo Postman)* | ⬜ | ⬜ |
+| GC-10 | Métodos de pago | A | ✅ | 🟡 | — *(Solo Postman)* | ⬜ | ⬜ |
+| GC-11 | Apuestas (cuota congelada, liquidación única) | A | ✅ | 🟡 | ⬜ `/apuestas`, `/mis-apuestas` | ⬜ | ⬜ |
+| GE-04 | Venta de entradas (ePayco + webhook) | A | ✅ | 🟡 | ⬜ `/entradas`, `/mis-entradas` | ⬜ | ⬜ |
 | — | Correos nuevos + `DestinatariosService` con hinchas reales (20) | A | — | ⬜ | — | — | — |
 
 ---
@@ -77,13 +77,13 @@
 
 | Quién espera | Qué necesita | De quién | Estado |
 |---|---|---|---|
-| A (GC-10, GC-11, GE-04) y C (GE-05) | Tabla y entidad `aficionado` | C | ⬜ |
-| A (GE-04) | CRUD de escenarios y `localidad` (GE-01, GE-03) | B | ⬜ |
+| A (GC-10, GC-11, GE-04) y C (GE-05) | Tabla y entidad `aficionado` | C | ✅ |
+| A (GE-04) | CRUD de escenarios y `localidad` (GE-01, GE-03) | B | 🟡 Tabla `localidad` lista (PR de Fase 0); el CRUD es lo siguiente de B |
 | A (GC-11, GE-04) | Métodos de pago (GC-10) | A | ⬜ |
-| B (GC-09) y C (GH-01) | Guard ajustado para sockets (18.3) | A | ⬜ |
-| A y C ("mis" rutas) | `@UsuarioActual()` (14.4) | A | ⬜ |
-| C (registro como jugador) | `jugador.usuario_id` + `POST /api/jugadores/mi-perfil` | B | ⬜ |
-| Todos | Permisos nuevos en el Seeder | C | ⬜ |
+| B (GC-09) y C (GH-01) | Guard ajustado para sockets (18.3) | A | ✅ |
+| A y C ("mis" rutas) | `@UsuarioActual()` (14.4) | A | ✅ |
+| C (registro como jugador) | `jugador.usuario_id` + `POST /api/jugadores/mi-perfil` | B | 🟡 Columna lista (PR de Fase 0); falta el endpoint |
+| Todos | Permisos nuevos en el Seeder | C | ✅ |
 | Todos (Fase 2) | Dueño de Docker | Grupo | ⛔ sin asignar |
 
 ---
@@ -92,5 +92,6 @@
 
 | Fecha | Quién | Avance |
 |---|---|---|
+| 06/12 | Adrián | **Fase 0 de B:** migración `B3EscenariosSeguimiento` (columnas nuevas en `escenario` y `jugador.usuario_id`; tablas `escenario_torneo`, `localidad`, `pelota`, `posicion_espacial`) + entidades. Probado en local: `migration:run` C3 → B3 → **A3Pagos OK** (ya no falla la FK de `boleto` a `localidad`), revert/run OK, 977 pruebas en verde. **Después del merge: `git pull` + `npm run migration:run`.** |
 | 04/12 | Adrián | **Arranque de la Entrega 3:** reparto acordado (A = Pagos, B = Sockets y escenarios, C = Chat). Escritos la Parte II de `ACUERDOS.md` (modelo, endpoints, sockets, ePayco, Docker y plan), `HISTORIAS_USUARIO.md` (Anexos 3 y 4 + chat y registro) y este tablero. **Pendiente: que A y C los validen.** |
 | 24/11 | Equipo | Entrega 2 cerrada e integrada (ver historial de git). |
