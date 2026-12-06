@@ -128,6 +128,9 @@ export class EscenarioService {
     // Regla: si este escenario tiene hijos, su capacidad no puede quedar por debajo de la suma de ellos.
     await this.validarCapacidadContraHijos(id, dto.capacidad ?? null);
 
+    // Regla: lo mismo con sus localidades (HU-GE-03): su aforo total no puede pasar la capacidad.
+    await this.validarCapacidadContraLocalidades(id, dto.capacidad ?? null);
+
     Object.assign(escenario, EscenarioMapper.aDatosEntidad(dto));
     escenario.escenarioPadre = padre;
     // save devuelve la fila guardada (ya con id y fechaCreacion): se responde con ella.
@@ -309,6 +312,29 @@ export class EscenarioService {
       throw new ApplicationException(
         ErrorCase.INVALID_OPERATION,
         `La capacidad (${capacidad}) no puede ser menor que la suma de sus subescenarios (${sumaHijos})`,
+      );
+    }
+  }
+
+  // Regla: si el escenario tiene localidades, su capacidad (si tiene) no puede ser menor que la suma de sus aforos.
+  private async validarCapacidadContraLocalidades(
+    id: number,
+    capacidad: number | null,
+  ): Promise<void> {
+    if (capacidad === null) {
+      return; // sin tope, no hay nada que comparar
+    }
+    const localidades = await this.localidadRepository.find({
+      where: { escenario: { id } },
+    });
+    let sumaLocalidades = 0;
+    for (const localidad of localidades) {
+      sumaLocalidades = sumaLocalidades + localidad.capacidad;
+    }
+    if (capacidad < sumaLocalidades) {
+      throw new ApplicationException(
+        ErrorCase.INVALID_OPERATION,
+        `La capacidad (${capacidad}) no puede ser menor que la suma de sus localidades (${sumaLocalidades})`,
       );
     }
   }
