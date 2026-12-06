@@ -4049,6 +4049,533 @@
           }
         }
       ]
+    },
+    {
+      "name": "GE-03 - Localidades (solo Postman)",
+      "description": "Contrato: ACUERDOS 15.4 y 17.3. Localidades de un escenario: crear, nombre duplicado, capacidad excedida, listar, detalle, actualizar, estado y eliminar.",
+      "item": [
+        {
+          "name": "1. Crear Estadio Palogrande capacidad 30000 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.environment.set('escLocId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Estadio Palogrande {{sufijo}}\",\n  \"ciudad\": \"Manizales\",\n  \"capacidad\": 30000\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Norte capacidad 8000 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Cumple el contrato', function () { const b = pm.response.json(); ['id','escenario','nombre','capacidad','precio','activo'].forEach(function (k) { pm.expect(b).to.have.property(k); }); pm.expect(b.precio).to.be.a('number'); pm.expect(b.activo).to.eql(true); });",
+                  "pm.environment.set('locNorteId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Norte\",\n  \"capacidad\": 8000,\n  \"precio\": 45000\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Sur capacidad 8000 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Cumple el contrato', function () { const b = pm.response.json(); ['id','escenario','nombre','capacidad','precio','activo'].forEach(function (k) { pm.expect(b).to.have.property(k); }); pm.expect(b.precio).to.be.a('number'); pm.expect(b.activo).to.eql(true); });",
+                  "pm.environment.set('locSurId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sur\",\n  \"capacidad\": 8000,\n  \"precio\": 45000\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Oriental capacidad 10000 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Cumple el contrato', function () { const b = pm.response.json(); ['id','escenario','nombre','capacidad','precio','activo'].forEach(function (k) { pm.expect(b).to.have.property(k); }); pm.expect(b.precio).to.be.a('number'); pm.expect(b.activo).to.eql(true); });",
+                  "pm.environment.set('locOrientalId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Oriental\",\n  \"capacidad\": 10000,\n  \"precio\": 60000\n}"
+            }
+          }
+        },
+        {
+          "name": "5. VIP capacidad 2000 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Cumple el contrato', function () { const b = pm.response.json(); ['id','escenario','nombre','capacidad','precio','activo'].forEach(function (k) { pm.expect(b).to.have.property(k); }); pm.expect(b.precio).to.be.a('number'); pm.expect(b.activo).to.eql(true); });",
+                  "pm.environment.set('locVipId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"VIP\",\n  \"capacidad\": 2000,\n  \"precio\": 150000\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Nombre duplicado Norte (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('errorCase ALREADY_EXISTS', function () { pm.expect(pm.response.json().errorCase).to.eql('ALREADY_EXISTS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Norte\",\n  \"capacidad\": 100,\n  \"precio\": 10000\n}"
+            }
+          }
+        },
+        {
+          "name": "7. Capacidad excedida Occidental 5000 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('errorCase INVALID_OPERATION', function () { pm.expect(pm.response.json().errorCase).to.eql('INVALID_OPERATION'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Occidental\",\n  \"capacidad\": 5000,\n  \"precio\": 50000\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Escenario inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('errorCase NOT_FOUND', function () { pm.expect(pm.response.json().errorCase).to.eql('NOT_FOUND'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/999999/localidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "999999",
+                "localidades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Norte\",\n  \"capacidad\": 100,\n  \"precio\": 10000\n}"
+            }
+          }
+        },
+        {
+          "name": "9. Listar activas del escenario (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Son 4 y ordenadas por nombre', function () { const b = pm.response.json(); pm.expect(b.length).to.eql(4); pm.expect(b.map(function (l) { return l.nombre; })).to.eql(['Norte','Oriental','Sur','VIP']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/escenarios/{{escLocId}}/localidades?activo=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "escenarios",
+                "{{escLocId}}",
+                "localidades?activo=true"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. Detalle de Norte (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Es Norte con precio number', function () { const b = pm.response.json(); pm.expect(b.nombre).to.eql('Norte'); pm.expect(b.precio).to.eql(45000); pm.expect(b.escenario.id).to.eql(Number(pm.environment.get('escLocId'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/localidades/{{locNorteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "localidades",
+                "{{locNorteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. Actualizar Norte a Norte Alta, 7000, $50000.50 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Quedó actualizada', function () { const b = pm.response.json(); pm.expect(b.nombre).to.eql('Norte Alta'); pm.expect(b.capacidad).to.eql(7000); pm.expect(b.precio).to.eql(50000.5); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/localidades/{{locNorteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "localidades",
+                "{{locNorteId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Norte Alta\",\n  \"capacidad\": 7000,\n  \"precio\": 50000.5\n}"
+            }
+          }
+        },
+        {
+          "name": "12. Desactivar VIP (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Quedó inactiva', function () { pm.expect(pm.response.json().activo).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/localidades/{{locVipId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "localidades",
+                "{{locVipId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "13. Eliminar VIP, sin boletos (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/localidades/{{locVipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "localidades",
+                "{{locVipId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "14. Detalle de VIP ya eliminada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('errorCase NOT_FOUND', function () { pm.expect(pm.response.json().errorCase).to.eql('NOT_FOUND'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/localidades/{{locVipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "localidades",
+                "{{locVipId}}"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

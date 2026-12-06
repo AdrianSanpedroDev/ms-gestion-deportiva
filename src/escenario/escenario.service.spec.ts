@@ -44,7 +44,7 @@ describe('EscenarioService', () => {
   let service: EscenarioService;
   let escenarioRepo: Record<string, jest.Mock>;
   let torneoRepo: { countBy: jest.Mock };
-  let localidadRepo: { countBy: jest.Mock };
+  let localidadRepo: { countBy: jest.Mock; find: jest.Mock };
   let partidoRepo: { countBy: jest.Mock };
 
   beforeEach(async () => {
@@ -64,7 +64,10 @@ describe('EscenarioService', () => {
       delete: jest.fn().mockResolvedValue({}),
     };
     torneoRepo = { countBy: jest.fn().mockResolvedValue(0) };
-    localidadRepo = { countBy: jest.fn().mockResolvedValue(0) };
+    localidadRepo = {
+      countBy: jest.fn().mockResolvedValue(0),
+      find: jest.fn().mockResolvedValue([]),
+    };
     partidoRepo = { countBy: jest.fn().mockResolvedValue(0) };
 
     const modulo = await Test.createTestingModule({
@@ -324,6 +327,36 @@ describe('EscenarioService', () => {
         service.actualizar(1, dto({ escenarioPadreId: null, capacidad: 1900 })),
         ErrorCase.INVALID_OPERATION,
       );
+    });
+
+    it('capacidad menor que la suma de sus localidades → INVALID_OPERATION', async () => {
+      escenarioRepo.findOne.mockResolvedValue(entidad({ id: 1 }));
+      localidadRepo.find.mockResolvedValue([
+        { id: 1, capacidad: 3000 },
+        { id: 2, capacidad: 2500 },
+      ]);
+      await esperarErrorCase(
+        service.actualizar(1, dto({ escenarioPadreId: null, capacidad: 5000 })),
+        ErrorCase.INVALID_OPERATION,
+      );
+      expect(escenarioRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('capacidad igual a la suma de sus localidades: se permite', async () => {
+      escenarioRepo.findOne.mockResolvedValue(entidad({ id: 1 }));
+      localidadRepo.find.mockResolvedValue([
+        { id: 1, capacidad: 3000 },
+        { id: 2, capacidad: 2000 },
+      ]);
+      await expect(
+        service.actualizar(1, dto({ escenarioPadreId: null, capacidad: 5000 })),
+      ).resolves.toBeDefined();
+    });
+
+    it('capacidad null con localidades: se permite y no las consulta', async () => {
+      escenarioRepo.findOne.mockResolvedValue(entidad({ id: 1 }));
+      await service.actualizar(1, dto({ escenarioPadreId: null, capacidad: null }));
+      expect(localidadRepo.find).not.toHaveBeenCalled();
     });
 
     it('capacidad null con hijos: se permite', async () => {

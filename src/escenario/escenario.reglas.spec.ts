@@ -165,15 +165,20 @@ function crearRepoEscenarios(inicial: Fila[]) {
 }
 
 // Repos de tablas ajenas al escenario: solo importa si "hay filas" que lo referencian.
-function crearRepoConteo(n: number) {
+function crearRepoConteo(n: number, capacidades?: number[]) {
   const fila = { id: 1 };
+  // Si se dan capacidades, "find" devuelve esas filas (para la regla capacidad vs localidades).
+  const filas = capacidades
+    ? capacidades.map((c, i) => ({ id: i + 1, capacidad: c }))
+    : null;
+  if (filas) n = filas.length;
   return {
     count: jest.fn().mockResolvedValue(n),
     countBy: jest.fn().mockResolvedValue(n),
     exists: jest.fn().mockResolvedValue(n > 0),
     existsBy: jest.fn().mockResolvedValue(n > 0),
-    find: jest.fn().mockResolvedValue(n > 0 ? [fila] : []),
-    findBy: jest.fn().mockResolvedValue(n > 0 ? [fila] : []),
+    find: jest.fn().mockResolvedValue(filas ?? (n > 0 ? [fila] : [])),
+    findBy: jest.fn().mockResolvedValue(filas ?? (n > 0 ? [fila] : [])),
     findOne: jest.fn().mockResolvedValue(n > 0 ? fila : null),
     findOneBy: jest.fn().mockResolvedValue(n > 0 ? fila : null),
   };
@@ -181,14 +186,22 @@ function crearRepoConteo(n: number) {
 
 async function armar(
   filas: Fila[],
-  asoc: { torneos?: number; partidos?: number; localidades?: number } = {},
+  asoc: {
+    torneos?: number;
+    partidos?: number;
+    localidades?: number;
+    capacidadesLocalidades?: number[];
+  } = {},
 ) {
   const escenarios = crearRepoEscenarios(filas);
   // Se construye con new (mismo orden que el constructor) para no depender de @nestjs/testing.
   const service = new EscenarioService(
     escenarios as never,
     crearRepoConteo(asoc.torneos ?? 0) as never,
-    crearRepoConteo(asoc.localidades ?? 0) as never,
+    crearRepoConteo(
+      asoc.localidades ?? 0,
+      asoc.capacidadesLocalidades,
+    ) as never,
     crearRepoConteo(asoc.partidos ?? 0) as never,
   );
   return { service, escenarios };
@@ -416,6 +429,36 @@ describe('EscenarioService (reglas del contrato)', () => {
         dto({ nombre: 'Coliseo Mayor', capacidad: 400 }),
       );
       expect(res.capacidad).toBe(400);
+    });
+
+    it('lanza INVALID_OPERATION si se baja la capacidad por debajo de la suma de sus localidades', async () => {
+      // Estadio (4) con localidades de 300 + 200 = 500
+      const { service } = await armar(base(), {
+        capacidadesLocalidades: [300, 200],
+      });
+      const e = await errorDe(
+        service.actualizar(4, dto({ nombre: 'Estadio', capacidad: 499 })),
+      );
+      expect(e.errorCase).toBe(ErrorCase.INVALID_OPERATION);
+    });
+
+    it('permite bajar la capacidad justo hasta la suma de sus localidades (igualdad)', async () => {
+      const { service } = await armar(base(), {
+        capacidadesLocalidades: [300, 200],
+      });
+      const res = await service.actualizar(
+        4,
+        dto({ nombre: 'Estadio', capacidad: 500 }),
+      );
+      expect(res.capacidad).toBe(500);
+    });
+
+    it('sin capacidad (null) no se compara con las localidades', async () => {
+      const { service } = await armar(base(), {
+        capacidadesLocalidades: [300, 200],
+      });
+      const res = await service.actualizar(4, dto({ nombre: 'Estadio' }));
+      expect(res.capacidad).toBeNull();
     });
 
     it('lanza INVALID_OPERATION si al mover un hijo a otro padre la suma supera su capacidad', async () => {
