@@ -518,6 +518,35 @@
           }
         },
         {
+          "name": "0.1b Listar deportes (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve una lista', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/deportes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deportes"
+              ]
+            }
+          }
+        },
+        {
           "name": "0.2 Crear equipo local (201)",
           "event": [
             {
@@ -590,6 +619,35 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Visitante {{sufijo}}\",\n  \"ciudad\": \"Cali\"\n}"
+            }
+          }
+        },
+        {
+          "name": "0.3b Listar equipos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve una lista', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/equipos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "equipos"
+              ]
             }
           }
         },
