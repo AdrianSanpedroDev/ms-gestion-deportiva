@@ -29,7 +29,4 @@ export class AficionadoPagoService {
     return perfil;
   }
 
-  buscarPorId(aficionadoId: number): Promise<PerfilAficionadoPago | null> {
-    return this.repository.buscarPorId(aficionadoId);
-  }
 }

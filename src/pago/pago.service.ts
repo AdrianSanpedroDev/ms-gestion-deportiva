@@ -39,7 +39,7 @@ export class PagoService {
     const aficionado = await this.aficionadoService.requerido(usuario);
     const metodos = await this.metodoAficionadoRepository.find({
       where: {
-        aficionadoId: aficionado.id,
+        aficionado: { id: aficionado.id },
         ...(filtros.activo === undefined ? {} : { activo: filtros.activo }),
       },
       relations: { metodoPago: true },
@@ -58,7 +58,7 @@ export class PagoService {
 
     const metodo = await this.metodoAficionadoRepository.save(
       this.metodoAficionadoRepository.create({
-        aficionadoId: aficionado.id,
+        aficionado: { id: aficionado.id },
         metodoPago,
         alias: dto.alias,
         titular: dto.titular,
@@ -127,7 +127,7 @@ export class PagoService {
     aficionadoId: number,
   ): Promise<MetodoPagoAficionado> {
     const metodo = await this.metodoAficionadoRepository.findOne({
-      where: { id, aficionadoId },
+      where: { id, aficionado: { id: aficionadoId } },
       relations: { metodoPago: true },
     });
     if (!metodo) {

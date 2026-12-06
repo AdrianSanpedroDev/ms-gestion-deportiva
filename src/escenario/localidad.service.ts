@@ -136,7 +136,7 @@ export class LocalidadService {
 
     // countBy (y no existsBy) porque el mensaje dice CUÁNTOS boletos hay.
     const cantidadBoletos = await this.boletoRepository.countBy({
-      localidadId: id,
+      localidad: { id },
     });
     // Regla: con boletos no se borra.
     if (cantidadBoletos > 0) {

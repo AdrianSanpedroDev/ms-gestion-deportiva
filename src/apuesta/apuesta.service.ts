@@ -126,7 +126,7 @@ export class ApuestaService {
     const metodoPago = await this.metodoAficionadoRepository.findOne({
       where: {
         id: dto.metodoPagoId,
-        aficionadoId: aficionado.id,
+        aficionado: { id: aficionado.id },
         activo: true,
       },
       relations: { metodoPago: true },
@@ -141,7 +141,7 @@ export class ApuestaService {
     const cuota = this.cuotaParaSeleccion(cuotas, dto.seleccion);
     const apuesta = await this.apuestaRepository.save(
       this.apuestaRepository.create({
-        aficionadoId: aficionado.id,
+        aficionado: { id: aficionado.id },
         partido,
         metodoPagoAficionado: metodoPago,
         seleccion: dto.seleccion,
@@ -168,7 +168,7 @@ export class ApuestaService {
     const aficionado = await this.aficionadoService.requerido(usuario);
     const apuestas = await this.apuestaRepository.find({
       where: {
-        aficionadoId: aficionado.id,
+        aficionado: { id: aficionado.id },
         ...(filtros.estado === undefined ? {} : { estado: filtros.estado }),
       },
       relations: {
@@ -186,7 +186,7 @@ export class ApuestaService {
   ): Promise<ApuestaResponseDto> {
     const aficionado = await this.aficionadoService.requerido(usuario);
     const apuesta = await this.apuestaRepository.findOne({
-      where: { id: apuestaId, aficionadoId: aficionado.id },
+      where: { id: apuestaId, aficionado: { id: aficionado.id } },
       relations: {
         partido: { equipoLocal: true, equipoVisitante: true },
         metodoPagoAficionado: true,
@@ -242,31 +242,13 @@ export class ApuestaService {
       );
     }
 
-    const pendientes = await this.apuestaRepository.find({
-      where: {
-        partido: { id: partidoId },
-        estado: EstadoApuesta.PENDIENTE,
-      },
-    });
-    const perfiles = new Map<
-      number,
-      Awaited<ReturnType<AficionadoPagoService['buscarPorId']>>
-    >();
-    for (const aficionadoId of new Set(
-      pendientes.map((apuesta) => apuesta.aficionadoId),
-    )) {
-      perfiles.set(
-        aficionadoId,
-        await this.aficionadoService.buscarPorId(aficionadoId),
-      );
-    }
-
     const resultados = await this.dataSource.transaction(async (manager) => {
       const apuestas = await manager.getRepository(Apuesta).find({
         where: {
           partido: { id: partidoId },
           estado: EstadoApuesta.PENDIENTE,
         },
+        relations: { aficionado: true },
         lock: { mode: 'pessimistic_write' },
       });
       const liquidadas: {
@@ -314,12 +296,10 @@ export class ApuestaService {
       if (estado === EstadoApuesta.PERDIDA) resumen.perdidas += 1;
       if (estado === EstadoApuesta.ANULADA) resumen.anuladas += 1;
 
-      const perfil = perfiles.get(apuesta.aficionadoId);
-      if (!perfil) continue;
       const local = partido.equipoLocal.nombre;
       const visitante = partido.equipoVisitante.nombre;
       this.correoService.enviar(
-        [perfil.correo],
+        [apuesta.aficionado.correo],
         `Tu apuesta quedó ${estado}`,
         `<p>Tu apuesta para ${this.html(local)} vs ${this.html(visitante)} quedó ${estado}.</p><p>Valor pagado o devuelto: ${valorPagado}</p>`,
       );

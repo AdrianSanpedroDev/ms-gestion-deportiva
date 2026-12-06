@@ -99,6 +99,22 @@ function coincide(
       }
       return idEscenarioDe(fila) === esperado;
     }
+    if (campo === 'localidad') {
+      const localidad = fila.localidad;
+      const localidadId =
+        typeof localidad === 'object' &&
+        localidad !== null &&
+        'id' in localidad
+          ? localidad.id
+          : undefined;
+      const esperadoId =
+        typeof esperado === 'object' &&
+        esperado !== null &&
+        'id' in esperado
+          ? esperado.id
+          : esperado;
+      return coincideValor(localidadId, esperadoId);
+    }
     return coincideValor(fila[campo], esperado);
   });
 }
@@ -181,12 +197,12 @@ function crearRepoLocalidades(inicial: Loc[], escenarios: Esc[]) {
   };
 }
 
-// Boletos de A: solo importa cuántos hay por localidadId (se cuenta por localidadId).
+// Boletos de A: la localidad se consulta mediante su relación.
 function crearRepoBoletos(porLocalidad: Record<number, number>) {
   const filas = Object.entries(porLocalidad).flatMap(([id, n]) =>
     Array.from({ length: n }, (_, i) => ({
       id: i + 1,
-      localidadId: Number(id),
+      localidad: { id: Number(id) },
     })),
   );
   const f = (o?: unknown) => filtrar(filas as never[], o) as unknown[];

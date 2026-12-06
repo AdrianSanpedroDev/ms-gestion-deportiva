@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Aficionado } from '../aficionado/entities/aficionado.entity';
 import { MetodoPagoAficionado } from './entities/metodo-pago-aficionado.entity';
 import { MetodoPago } from './entities/metodo-pago.entity';
 import { MetodoPagoController } from './metodo-pago.controller';
@@ -9,7 +10,9 @@ import { AficionadoPagoService } from './services/aficionado-pago.service';
 import { PagoService } from './pago.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MetodoPago, MetodoPagoAficionado])],
+  imports: [
+    TypeOrmModule.forFeature([Aficionado, MetodoPago, MetodoPagoAficionado]),
+  ],
   controllers: [MetodoPagoController],
   providers: [
     PagoService,

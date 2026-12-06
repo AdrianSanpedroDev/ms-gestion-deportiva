@@ -32,23 +32,4 @@ export class AficionadoPagoRepository {
         }
       : null;
   }
-
-  async buscarPorId(aficionadoId: number): Promise<PerfilAficionadoPago | null> {
-    const filas: {
-      id: number | string;
-      nombre: string;
-      correo: string;
-    }[] = await this.dataSource.query(
-      'SELECT id, nombre, correo FROM aficionado WHERE id = ? LIMIT 1',
-      [aficionadoId],
-    );
-    const perfil = filas[0];
-    return perfil
-      ? {
-          id: Number(perfil.id),
-          nombre: perfil.nombre,
-          correo: perfil.correo,
-        }
-      : null;
-  }
 }

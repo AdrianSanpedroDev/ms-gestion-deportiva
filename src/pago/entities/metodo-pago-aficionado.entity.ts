@@ -6,6 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Aficionado } from '../../aficionado/entities/aficionado.entity';
 import { MetodoPago } from './metodo-pago.entity';
 
 @Entity('metodo_pago_aficionado')
@@ -13,8 +14,9 @@ export class MetodoPagoAficionado {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ name: 'aficionado_id', type: 'int' })
-  aficionadoId!: number;
+  @ManyToOne(() => Aficionado, { nullable: false, onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'aficionado_id' })
+  aficionado!: Aficionado;
 
   @ManyToOne(() => MetodoPago, { nullable: false, onDelete: 'NO ACTION' })
   @JoinColumn({ name: 'metodo_pago_id' })

@@ -111,7 +111,7 @@ export class BoletoService {
     const metodoPago = await this.metodoAficionadoRepository.findOne({
       where: {
         id: dto.metodoPagoId,
-        aficionadoId: aficionado.id,
+        aficionado: { id: aficionado.id },
         activo: true,
       },
       relations: { metodoPago: true },
@@ -167,7 +167,7 @@ export class BoletoService {
       const vendidos = await manager.getRepository(Boleto).count({
         where: {
           partido: { id: partido.id },
-          localidadId: dto.localidadId,
+          localidad: { id: dto.localidadId },
           estado: In([EstadoBoleto.PENDIENTE_PAGO, EstadoBoleto.PAGADO]),
         },
       });
@@ -182,9 +182,9 @@ export class BoletoService {
       const repositorio = manager.getRepository(Boleto);
       const boleto = await repositorio.save(
         repositorio.create({
-          aficionadoId: aficionado.id,
+          aficionado: { id: aficionado.id },
           partido,
-          localidadId: dto.localidadId,
+          localidad: { id: dto.localidadId },
           metodoPagoAficionado: metodoPago,
           valor: Number(localidad.precio).toFixed(2),
           estado: EstadoBoleto.PENDIENTE_PAGO,
@@ -215,18 +215,16 @@ export class BoletoService {
   ): Promise<BoletoResponseDto[]> {
     const aficionado = await this.aficionadoService.requerido(usuario);
     const boletos = await this.boletoRepository.find({
-      where: { aficionadoId: aficionado.id },
+      where: { aficionado: { id: aficionado.id } },
       relations: {
+        aficionado: true,
+        localidad: true,
         partido: { equipoLocal: true, equipoVisitante: true },
         metodoPagoAficionado: true,
       },
       order: { fechaCompra: 'DESC' },
     });
-    return Promise.all(
-      boletos.map((boleto) =>
-        this.mapearBoleto(boleto, aficionado),
-      ),
-    );
+    return boletos.map((boleto) => BoletoMapper.aRespuesta(boleto));
   }
 
   async obtenerMiBoleto(
@@ -235,8 +233,10 @@ export class BoletoService {
   ): Promise<BoletoResponseDto> {
     const aficionado = await this.aficionadoService.requerido(usuario);
     const boleto = await this.boletoRepository.findOne({
-      where: { id, aficionadoId: aficionado.id },
+      where: { id, aficionado: { id: aficionado.id } },
       relations: {
+        aficionado: true,
+        localidad: true,
         partido: { equipoLocal: true, equipoVisitante: true },
         metodoPagoAficionado: true,
       },
@@ -247,7 +247,7 @@ export class BoletoService {
         `No existe el boleto con id ${id}`,
       );
     }
-    return this.mapearBoleto(boleto, aficionado);
+    return BoletoMapper.aRespuesta(boleto);
   }
 
   async listarPorPartido(partidoId: number): Promise<BoletoResponseDto[]> {
@@ -255,26 +255,14 @@ export class BoletoService {
     const boletos = await this.boletoRepository.find({
       where: { partido: { id: partidoId } },
       relations: {
+        aficionado: true,
+        localidad: true,
         partido: { equipoLocal: true, equipoVisitante: true },
         metodoPagoAficionado: true,
       },
       order: { fechaCompra: 'ASC' },
     });
-    const respuestas: BoletoResponseDto[] = [];
-    for (const boleto of boletos) {
-      const aficionado = await this.aficionadoService.buscarPorId(
-        boleto.aficionadoId,
-      );
-      const localidad = await this.boletoDataRepository.buscarLocalidad(
-        boleto.localidadId,
-      );
-      if (aficionado && localidad) {
-        respuestas.push(
-          BoletoMapper.aRespuesta(boleto, localidad, aficionado),
-        );
-      }
-    }
-    return respuestas;
+    return boletos.map((boleto) => BoletoMapper.aRespuesta(boleto));
   }
 
   async confirmarPago(
@@ -313,6 +301,7 @@ export class BoletoService {
     const boleto = await this.boletoRepository.findOne({
       where: { referencia: factura },
       relations: {
+        aficionado: true,
         partido: { equipoLocal: true, equipoVisitante: true },
       },
     });
@@ -340,9 +329,6 @@ export class BoletoService {
       return { recibido: true };
     }
 
-    const perfil = await this.aficionadoService.buscarPorId(
-      boleto.aficionadoId,
-    );
     const aceptado = dto['x_cod_response'] === 1;
     const actualizacion = await this.boletoRepository.update(
       { id: boleto.id, estado: EstadoBoleto.PENDIENTE_PAGO },
@@ -355,32 +341,14 @@ export class BoletoService {
     );
     if (actualizacion.affected !== 1) return { recibido: true };
 
-    if (aceptado && perfil) {
+    if (aceptado) {
       this.correoService.enviar(
-        [perfil.correo],
+        [boleto.aficionado.correo],
         `Tu entrada para ${boleto.partido.equipoLocal.nombre} vs ${boleto.partido.equipoVisitante.nombre}`,
         `<p>El pago de tu entrada fue confirmado.</p><p>Referencia ePayco: ${this.html(referencia)}</p>`,
       );
     }
     return { recibido: true };
-  }
-
-  private async mapearBoleto(
-    boleto: Boleto,
-    aficionado: NonNullable<
-      Awaited<ReturnType<AficionadoPagoService['buscarPorId']>>
-    >,
-  ): Promise<BoletoResponseDto> {
-    const localidad = await this.boletoDataRepository.buscarLocalidad(
-      boleto.localidadId,
-    );
-    if (!localidad) {
-      throw new ApplicationException(
-        ErrorCase.NOT_FOUND,
-        `No existe la localidad asociada al boleto ${boleto.id}`,
-      );
-    }
-    return BoletoMapper.aRespuesta(boleto, localidad, aficionado);
   }
 
   private async buscarPartido(id: number): Promise<Partido> {

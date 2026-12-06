@@ -7,8 +7,10 @@ import {
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
+import { Aficionado } from '../../aficionado/entities/aficionado.entity';
 import { MetodoPagoAficionado } from '../../pago/entities/metodo-pago-aficionado.entity';
 import { Partido } from '../../partido/entities/partido.entity';
+import { Localidad } from '../../escenario/entities/localidad.entity';
 import { EstadoBoleto } from './estado-boleto.enum';
 
 @Entity('boleto')
@@ -17,15 +19,17 @@ export class Boleto {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ name: 'aficionado_id', type: 'int' })
-  aficionadoId!: number;
+  @ManyToOne(() => Aficionado, { nullable: false, onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'aficionado_id' })
+  aficionado!: Aficionado;
 
   @ManyToOne(() => Partido, { nullable: false, onDelete: 'NO ACTION' })
   @JoinColumn({ name: 'partido_id' })
   partido!: Partido;
 
-  @Column({ name: 'localidad_id', type: 'int' })
-  localidadId!: number;
+  @ManyToOne(() => Localidad, { nullable: false, onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'localidad_id' })
+  localidad!: Localidad;
 
   @ManyToOne(() => MetodoPagoAficionado, {
     nullable: false,

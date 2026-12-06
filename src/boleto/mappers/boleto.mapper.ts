@@ -5,8 +5,6 @@ import { Partido } from '../../partido/entities/partido.entity';
 import { tieneResultado } from '../../partido/entities/estado-partido.enum';
 import { BoletoResponseDto } from '../dto/boleto-response.dto';
 import { Boleto } from '../entities/boleto.entity';
-import { LocalidadPago } from '../repositories/boleto.repository';
-import { PerfilAficionadoPago } from '../../pago/repositories/aficionado-pago.repository';
 
 export class BoletoMapper {
   static partidoResumen(partido: Partido): PartidoResumen {
@@ -26,20 +24,18 @@ export class BoletoMapper {
 
   static aRespuesta(
     boleto: Boleto,
-    localidad: LocalidadPago,
-    aficionado: PerfilAficionadoPago,
     partido: Partido = boleto.partido,
   ): BoletoResponseDto {
     return {
       id: boleto.id,
       partido: this.partidoResumen(partido),
       localidad: {
-        id: Number(localidad.id),
-        nombre: localidad.nombre,
+        id: boleto.localidad.id,
+        nombre: boleto.localidad.nombre,
       },
       aficionado: {
-        id: aficionado.id,
-        nombre: aficionado.nombre,
+        id: boleto.aficionado.id,
+        nombre: boleto.aficionado.nombre,
       },
       valor: Number(boleto.valor),
       estado: boleto.estado,

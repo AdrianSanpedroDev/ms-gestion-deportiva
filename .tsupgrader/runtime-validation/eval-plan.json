@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-06T17:12:02-05:00",
+  "generatedOnPlatform": "win32",
+  "projectType": "server",
+  "assertions": [
+    {
+      "name": "backend-build",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "build"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["test", "--", "--runInBand"],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "payment-method-catalog-http",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "start:prod"],
+      "url": "http://127.0.0.1:8182/api/metodos-pago",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "betting-matches-http",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "start:prod"],
+      "url": "http://127.0.0.1:8182/api/apuestas/partidos-disponibles",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "ticket-matches-http",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "start:prod"],
+      "url": "http://127.0.0.1:8182/api/entradas/partidos-disponibles",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    }
+  ]
+}

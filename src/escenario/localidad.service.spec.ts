@@ -290,7 +290,7 @@ describe('LocalidadService', () => {
 
     it('sin boletos: borra', async () => {
       await service.eliminar(10);
-      expect(boletoRepo.countBy).toHaveBeenCalledWith({ localidadId: 10 });
+      expect(boletoRepo.countBy).toHaveBeenCalledWith({ localidad: { id: 10 } });
       expect(localidadRepo.delete).toHaveBeenCalledWith({ id: 10 });
     });
 

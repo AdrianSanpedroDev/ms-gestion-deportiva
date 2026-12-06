@@ -1,0 +1,147 @@
+{
+  "planHash": "789d4332a2eafc0ce142ffcd94c4b076bd38dbf4f15f33c733fdefced4e2b306",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-06T22:36:38.0755849Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "backend-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E ms-gestion-deportiva@0.0.1 build\r\n\u003E nest build\r\n\r\n",
+        "durationMs": 26610
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E ms-gestion-deportiva@0.0.1 test\r\n\u003E node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand\r\n\r\n(node:14636) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\r\n(Use \u0060node --trace-warnings ...\u0060 to show where the warning was created)\r\n\r\nTest Suites: 77 passed, 77 total\r\nTests:       1261 passed, 1261 total\r\nSnapshots:   0 total\r\nTime:        40.851 s, estimated 53 s\r\nRan all test suites.\r\n",
+        "durationMs": 42526,
+        "testResults": {
+          "testFramework": "jest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 1261,
+          "testsPassed": 1261,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "payment-method-catalog-http",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n[{\u0022id\u0022:1,\u0022codigo\u0022:\u0022TARJETA_CREDITO\u0022,\u0022nombre\u0022:\u0022Tarjeta de cr\u00E9dito\u0022},{\u0022id\u0022:2,\u0022codigo\u0022:\u0022TARJETA_DEBITO\u0022,\u0022nombre\u0022:\u0022Tarjeta d\u00E9bito\u0022},{\u0022id\u0022:3,\u0022codigo\u0022:\u0022PSE\u0022,\u0022nombre\u0022:\u0022PSE\u0022},{\u0022id\u0022:4,\u0022codigo\u0022:\u0022NEQUI\u0022,\u0022nombre\u0022:\u0022Nequi\u0022}]\n--- server output ---\n\r\n\u003E ms-gestion-deportiva@0.0.1 start:prod\r\n\u003E node dist/main\r\n\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:31 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[NestFactory] \u001B[39m\u001B[32mStarting Nest application...\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:31 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B37ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:31 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigHostModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:31 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mAppModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1343ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mNotificacionModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B14ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmCoreModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B278ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mDeporteModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B2ms\u001B[39m\r\n\u001B[32m[Nest] 7736  - \u001B[39m06/12/2026, 5:36:33 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoad\n\u2026[truncated]",
+        "durationMs": 3845
+      },
+      {
+        "name": "betting-matches-http",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n[]\n--- server output ---\n\r\n\u003E ms-gestion-deportiva@0.0.1 start:prod\r\n\u003E node dist/main\r\n\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[NestFactory] \u001B[39m\u001B[32mStarting Nest application...\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B36ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigHostModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B2ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mAppModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B82ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mNotificacionModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B21ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmCoreModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B52ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mDeporteModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B2ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mEquipoModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 4200  - \u001B[39m06/12/2026, 5:36:35 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mEscenarioModule dependencies \n\u2026[truncated]",
+        "durationMs": 2056
+      },
+      {
+        "name": "ticket-matches-http",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n[]\n--- server output ---\n\r\n\u003E ms-gestion-deportiva@0.0.1 start:prod\r\n\u003E node dist/main\r\n\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[NestFactory] \u001B[39m\u001B[32mStarting Nest application...\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B27ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigHostModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mAppModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B61ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mNotificacionModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B15ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmCoreModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B35ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mTypeOrmModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mDeporteModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B3ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mEquipoModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 21844  - \u001B[39m06/12/2026, 5:36:37 p. m. \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mEscen\n\u2026[truncated]",
+        "durationMs": 2072
+      }
+    ],
+    "executions": [
+      {
+        "source": "backend-build",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\HP\\Downloads\\backend\\ms-gestion-deportiva",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "test",
+          "--",
+          "--runInBand"
+        ],
+        "cwd": "C:\\Users\\HP\\Downloads\\backend\\ms-gestion-deportiva",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "payment-method-catalog-http",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "start:prod"
+        ],
+        "cwd": "C:\\Users\\HP\\Downloads\\backend\\ms-gestion-deportiva",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "betting-matches-http",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "start:prod"
+        ],
+        "cwd": "C:\\Users\\HP\\Downloads\\backend\\ms-gestion-deportiva",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "ticket-matches-http",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "start:prod"
+        ],
+        "cwd": "C:\\Users\\HP\\Downloads\\backend\\ms-gestion-deportiva",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}
