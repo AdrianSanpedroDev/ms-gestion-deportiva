@@ -48,6 +48,13 @@ export class PartidoController {
     return this.partidoService.listar(filtros);
   }
 
+  // HU-GC-09 · 17.5. Esta ruta ESTÁTICA va ANTES de 'partidos/:id': Nest evalúa las rutas en el orden en
+  // que están escritas. Si fuera después, ":id" atraparía "en-juego" y el ParseIntPipe respondería 400.
+  @Get('partidos/en-juego')
+  listarEnJuego(): Promise<PartidoResponseDto[]> {
+    return this.partidoService.listarEnJuego();
+  }
+
   @Get('partidos/:id')
   obtener(@Param('id', ParseIntPipe) id: number): Promise<PartidoResponseDto> {
     return this.partidoService.obtener(id);

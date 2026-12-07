@@ -3398,6 +3398,649 @@
       ]
     },
     {
+      "name": "GC-09 - Pizarra (seguimiento del partido)",
+      "description": "Requiere la variable de colección simuladorKey = el valor de SIMULADOR_API_KEY del .env. Crea su propio partido (partidoSegId) para no depender del estado del partido de GC-07. Va antes del Cierre porque usa los contratos activos de los jugadores 1 y 2.",
+      "item": [
+        {
+          "name": "1. Crear un partido nuevo para el seguimiento (201, PROGRAMADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Guarda partidoSegId', function () { pm.environment.set('partidoSegId', String(pm.response.json().id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fases/{{faseId}}/partidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fases",
+                "{{faseId}}",
+                "partidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipoLocalId\": {{equipoLocalId}},\n  \"equipoVisitanteId\": {{equipoVisitanteId}},\n  \"fechaHora\": \"{{fechaPartido}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Registrar posiciones con el partido PROGRAMADO (400 INVALID_OPERATION)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('errorCase INVALID_OPERATION', function () { pm.expect(pm.response.json().errorCase).to.eql('INVALID_OPERATION'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulador-Key",
+                "value": "{{simuladorKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [ { \"tipo\": \"PELOTA\", \"x\": 50, \"y\": 50 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Pasar el partido a EN_JUEGO (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('estado EN_JUEGO', function () { pm.expect(pm.response.json().estado).to.eql('EN_JUEGO'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_JUEGO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Partidos en juego (200, incluye el nuevo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('La ruta en-juego no la atrapa :id y lista el partido', function () { const lista = pm.response.json(); pm.expect(lista).to.be.an('array'); const ids = lista.map(function (p) { return String(p.id); }); pm.expect(ids).to.include(pm.environment.get('partidoSegId')); lista.forEach(function (p) { pm.expect(p.estado).to.eql('EN_JUEGO'); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/en-juego",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "en-juego"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Pizarra antes de las posiciones (200, sin pelota ni posiciones)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Trae partido, deporte, equipos, pelota y ultimasPosiciones', function () { const b = pm.response.json(); pm.expect(b).to.have.property('partido'); pm.expect(b).to.have.property('deporte'); pm.expect(b.equipoLocal).to.have.property('jugadores'); pm.expect(b.equipoVisitante).to.have.property('jugadores'); pm.expect(b.pelota).to.eql(null); pm.expect(b.ultimasPosiciones).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/pizarra",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "pizarra"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Registrar posiciones SIN la clave (401 UNAUTHORIZED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('errorCase UNAUTHORIZED', function () { pm.expect(pm.response.json().errorCase).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [ { \"tipo\": \"PELOTA\", \"x\": 50, \"y\": 50 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "7. Registrar posiciones con clave incorrecta (401 UNAUTHORIZED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('errorCase UNAUTHORIZED', function () { pm.expect(pm.response.json().errorCase).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulador-Key",
+                "value": "clave-incorrecta"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [ { \"tipo\": \"PELOTA\", \"x\": 50, \"y\": 50 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Registrar un fotograma con la clave (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Una PosicionResponse por posición enviada', function () { const b = pm.response.json(); pm.expect(b).to.have.length(3); b.forEach(function (p) { pm.expect(p).to.have.all.keys('id', 'partidoId', 'tipo', 'jugadorId', 'equipoId', 'x', 'y', 'registradaEn'); pm.expect(p.x).to.be.a('number'); }); });",
+                  "pm.test('El jugador del local lleva equipoId y la pelota null', function () { const b = pm.response.json(); pm.expect(b[0].equipoId).to.eql(Number(pm.environment.get('equipoLocalId'))); pm.expect(b[2].jugadorId).to.eql(null); pm.expect(b[2].equipoId).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulador-Key",
+                "value": "{{simuladorKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [\n    { \"tipo\": \"JUGADOR\", \"jugadorId\": {{jugadorId}}, \"x\": 35.5, \"y\": 60.2 },\n    { \"tipo\": \"JUGADOR\", \"jugadorId\": {{jugador2Id}}, \"x\": 70.25, \"y\": 40 },\n    { \"tipo\": \"PELOTA\", \"x\": 50, \"y\": 48.7 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "9. Jugador sin contrato activo con el partido (400 INVALID_OPERATION)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('errorCase INVALID_OPERATION', function () { pm.expect(pm.response.json().errorCase).to.eql('INVALID_OPERATION'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulador-Key",
+                "value": "{{simuladorKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [ { \"tipo\": \"JUGADOR\", \"jugadorId\": 999999, \"x\": 10, \"y\": 10 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "10. Coordenada fuera de rango (400 con { campo: mensaje })",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulador-Key",
+                "value": "{{simuladorKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [ { \"tipo\": \"PELOTA\", \"x\": 150, \"y\": 10 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "11. Partido inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulador-Key",
+                "value": "{{simuladorKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/999999/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "999999",
+                "posiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posiciones\": [ { \"tipo\": \"PELOTA\", \"x\": 10, \"y\": 10 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "12. Pizarra con posiciones (200, una última por jugador y por pelota)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('La pelota se creó sola y hay 3 últimas posiciones', function () { const b = pm.response.json(); pm.expect(b.pelota).to.not.eql(null); pm.expect(b.pelota.descripcion).to.eql('Balón oficial'); pm.expect(b.ultimasPosiciones).to.have.length(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/pizarra",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "pizarra"
+              ]
+            }
+          }
+        },
+        {
+          "name": "13. Historial de posiciones (200, de la más vieja a la más nueva)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Trae las 3 posiciones del fotograma', function () { pm.expect(pm.response.json()).to.have.length(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "14. Historial desde una fecha futura (200, lista vacía)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Lista vacía', function () { pm.expect(pm.response.json()).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones?desde=2099-01-01T00:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2099-01-01T00:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "15. Historial con \"desde\" inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/posiciones?desde=ayer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "posiciones"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "ayer"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "16. Asignar la descripción de la pelota (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve id y descripcion', function () { const b = pm.response.json(); pm.expect(b.descripcion).to.eql('Balón oficial Golty'); pm.expect(b).to.have.property('id'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partidos/{{partidoSegId}}/pelota",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partidos",
+                "{{partidoSegId}}",
+                "pelota"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Balón oficial Golty\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Cierre - chequeos de eliminar y retiro",
       "description": "Cierra el recorrido: las reglas de eliminar y el retiro de un contrato.",
       "item": [
@@ -4934,6 +5577,13 @@
           }
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "simuladorKey",
+      "value": "",
+      "type": "string"
     }
   ]
 }
