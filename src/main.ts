@@ -1,7 +1,8 @@
-import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/errores/http-exception.filter';
+import { validationExceptionFactory } from './common/errores/validation-exception.factory';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,16 +11,7 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      exceptionFactory: (errors) => {
-        const campos: Record<string, string> = {};
-        for (const error of errors) {
-          const mensaje = Object.values(error.constraints ?? {})[0];
-          if (mensaje) campos[error.property] = mensaje;
-        }
-        // El ValidationPipe LANZA lo que devuelva esta función: tiene que ser una excepción HTTP,
-        // no un objeto plano (si no, el filtro no la reconoce y responde 500).
-        return new BadRequestException(campos);
-      },
+      exceptionFactory: validationExceptionFactory,
     }),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
