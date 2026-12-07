@@ -19,6 +19,8 @@ import { PerfilModule } from './perfil/perfil.module';
 import { TorneoModule } from './torneo/torneo.module';
 import { PagoModule } from './pago/pago.module';
 import { SeguimientoModule } from './seguimiento/seguimiento.module';
+import { ChatModule } from './chat/chat.module';
+import { AficionadoModule } from './aficionado/aficionado.module';
 
 @Module({
   imports: [
@@ -54,6 +56,8 @@ import { SeguimientoModule } from './seguimiento/seguimiento.module';
     ApuestaModule,
     BoletoModule,
     SeguimientoModule,
+    ChatModule,
+    AficionadoModule,
   ],
   providers: [
     {
