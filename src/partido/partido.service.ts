@@ -167,6 +167,12 @@ export class PartidoService {
     ]);
   }
 
+  // GET /api/partidos/en-juego (17.5): los partidos EN_JUEGO, para que el hincha elija qué pizarra ver.
+  // Reutiliza listar con el filtro de estado: mismo orden, relaciones y conteo.
+  listarEnJuego(): Promise<PartidoResponseDto[]> {
+    return this.listar({ estado: EstadoPartido.EN_JUEGO });
+  }
+
   async obtener(id: number): Promise<PartidoResponseDto> {
     const partido = await this.buscarEntidad(id);
     return this.aResponseConAnotaciones(partido);
