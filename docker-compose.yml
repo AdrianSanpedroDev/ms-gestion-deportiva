@@ -1,0 +1,122 @@
+# Orquesta todo el sistema: base de datos, 3 microservicios y el frontend.
+# Requisito: los 4 repos clonados uno al lado del otro (../ms-seguridad, ../ms-notifications, ../frontend-app).
+# Comando de la demo:  docker compose up --build
+#
+# Regla de oro de las direcciones:
+#  - Entre contenedores se usa el NOMBRE DEL SERVICIO (mysql, ms-security...): Docker los resuelve por su red interna.
+#  - Lo que abre el NAVEGADOR usa localhost: el navegador corre en tu PC, no dentro de la red de Docker.
+
+services:
+  # ---------------- Base de datos ----------------
+  mysql:
+    image: mysql:8.0
+    # La contrasena sale del .env de este repo; si falta o esta vacia, compose se detiene con este mensaje
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env (no vacía) para Docker}
+    # 3307 en tu PC (para no chocar con un MySQL local en 3306) -> 3306 dentro del contenedor
+    ports:
+      - "3307:3306"
+    volumes:
+      # Volumen nombrado: los datos sobreviven a "docker compose down" (solo "down -v" los borra)
+      - mysql_data:/var/lib/mysql
+      # Script que crea las dos bases la primera vez (solo lectura)
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    # Comprueba que MySQL ya responde; usa la variable del contenedor, la clave no se escribe aqui.
+    # -h 127.0.0.1 (TCP) y NO localhost (socket): la primera vez MySQL levanta un servidor temporal
+    # sin red para correr init.sql; por socket ya responde "vivo" y el backend se conectaria antes de tiempo.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # ---------------- Backend de gestion deportiva (este repo) ----------------
+  ms-gestion-deportiva:
+    build: .
+    # Secretos y configuracion (.env no se sube al repositorio)
+    env_file: .env
+    # "environment" PISA lo que traiga el .env: dentro de Docker las direcciones son otras
+    environment:
+      # Fijos para Docker aunque el .env diga otra cosa (el puerto publicado y el usuario de MySQL dependen de esto)
+      PORT: "8182"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USERNAME: root
+      DB_DATABASE: gestion_deportiva_db
+      MS_SECURITY: http://ms-security:8181
+      MS_NOTIFICATIONS: http://ms-notifications:5000
+      # Este si es localhost: el origen del front lo ve el navegador
+      CORS_ORIGIN: http://localhost:5173
+      # Se puede apagar desde el shell para pruebas: SEGURIDAD_HABILITADA=false docker compose up
+      SEGURIDAD_HABILITADA: ${SEGURIDAD_HABILITADA:-true}
+    # Espera a que MySQL este "healthy" (no solo iniciado)
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Respaldo: si aun asi falla al arrancar (por ejemplo, MySQL tardo), Docker lo reintenta
+    restart: on-failure
+    ports:
+      - "8182:8182"
+
+  # ---------------- Seguridad (Spring Boot, de Nicolas) ----------------
+  ms-security:
+    build: ../ms-seguridad
+    env_file:
+      - path: ../ms-seguridad/.env
+        required: false   # si el archivo no existe, no falla
+    environment:
+      # Spring permite sobrescribir application.properties con estas variables
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/proyecto_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      EMAIL_SERVICE_URL: http://ms-notifications:5000
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8181:8181"
+
+  # ---------------- Correo (Flask, de Nicolas) ----------------
+  ms-notifications:
+    build: ../ms-notifications
+    env_file:
+      - path: ../ms-notifications/.env
+        required: false
+    environment:
+      # 0.0.0.0 = escuchar en todas las interfaces; con 127.0.0.1 nadie fuera del contenedor lo alcanza
+      EMAIL_SERVICE_HOST: 0.0.0.0
+    volumes:
+      # Credenciales fuera de la imagen. SIN ":ro": mailer.py reescribe token.pickle al refrescar el token
+      # de Gmail (cada hora); en solo lectura los correos dejarian de salir.
+      - ../ms-notifications/credentials:/app/credentials
+    ports:
+      - "5000:5000"
+
+  # ---------------- Frontend (React + Vite + nginx, de Andrei) ----------------
+  frontend-app:
+    build:
+      context: ../frontend-app
+      # Las VITE_* se "hornean" al compilar, por eso son build args y no variables de ejecucion.
+      # Apuntan a localhost porque el codigo corre en el navegador del usuario.
+      args:
+        VITE_API_URL: http://localhost:8181
+        VITE_GESTION_API_URL: http://localhost:8182/api
+        VITE_GESTION_SOCKET_URL: http://localhost:8182
+        VITE_USE_MOCKS: "false"
+        # Vienen del shell o de un .env: ver docker/README.md
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+        VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
+        VITE_EPAYCO_PUBLIC_KEY: ${VITE_EPAYCO_PUBLIC_KEY:-}
+    depends_on:
+      - ms-security
+      - ms-gestion-deportiva
+    # 5173 en tu PC -> 80 dentro (nginx)
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:
