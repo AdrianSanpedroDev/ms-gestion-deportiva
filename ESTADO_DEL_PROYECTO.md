@@ -3,7 +3,7 @@
 > Tablero de avance **del equipo**. El contrato (rutas, tablas, reglas, dueños) está en [`ACUERDOS.md`](./ACUERDOS.md), **Parte II (secciones 14 a 22)**. Las historias están en [`HISTORIAS_USUARIO.md`](./HISTORIAS_USUARIO.md). Aquí solo se marca **qué está hecho y qué bloquea a quién**.
 > **Sustentación por equipos e individual: miércoles 09/12/2026.** · A = Nicolás (Pagos) · B = Adrián (Sockets y escenarios) · C = Andrei (Chat)
 
-**Última actualización:** 06/12/2026 · por Andrei (perfiles hincha/jugador, HU-GE-05 y HU-GH-01 en backend y frontend)
+**Última actualización:** 08/12/2026 · por Andrei (Docker de `frontend-app` probado con Compose)
 
 **Leyenda:** ✅ hecho · 🔀 en PR · 🟡 en curso (rama o local) · ⬜ pendiente · ⛔ bloqueado
 
@@ -65,7 +65,7 @@
 | `Dockerfile` + `.dockerignore` de `ms-gestion-deportiva` | B (Adrián) | ✅ probado: imagen de 409 MB, usuario `node`, `TZ=America/Bogota`, migraciones al arrancar |
 | `Dockerfile` de `ms_security` (`ms-seguridad`) | A (Nicolás) | ⬜ |
 | `Dockerfile` de `ms-notifications` (con `credentials/` como volumen) | A (Nicolás) | ⬜ |
-| `Dockerfile` de `frontend-app` (Vite → nginx) | C (Andrei) | ⬜ |
+| `Dockerfile` de `frontend-app` (Vite → nginx) | C (Andrei) | ✅ probado (`feature/C-docker-frontend`): multi-etapa `node:22-alpine` → `nginx:alpine` (~29 MB), fallback SPA y caché de assets OK |
 | `docker-compose.yml` + `docker/mysql/init.sql` en este repo | B (Adrián) | ✅ probado `docker compose up mysql ms-gestion-deportiva` desde cero: 2 bases, 7 migraciones, API y socket OK. MySQL publicado en **3307** (no choca con el local). Ejemplos para A y C en `docker/README.md` |
 | `docker compose up --build` levanta todo desde cero | Todos | ⬜ |
 | Video en inglés: arquitectura | Todos | ⬜ |
@@ -93,6 +93,7 @@
 
 | Fecha | Quién | Avance |
 |---|---|---|
+| 08/12 | Andrei | **Docker de C (`frontend-app`):** creados `Dockerfile` multi-etapa (`node:22-alpine` → `nginx:alpine`, con los 10 `ARG VITE_*`), `nginx.conf` (fallback SPA + gzip + caché inmutable en `/assets/`) y `.dockerignore` en la rama `feature/C-docker-frontend`. Probado con `docker compose build` y `up --no-deps frontend-app`: imagen de ~29 MB, `200 OK` en `/`, `/chat`, `/mi-perfil`, `/mis-equipos`, `/pagos/respuesta` y `/partidos/1/pizarra`, sin `.env` ni `node_modules` en el runtime. |
 | 08/12 | Adrián | **Docker de B:** `Dockerfile` multi-etapa + `.dockerignore`, `docker-compose.yml` (mysql, backend, ms-security, ms-notifications, front), `docker/mysql/init.sql`, `docker/migraciones.data-source.js` y `docker/README.md` con ejemplos de Dockerfile para A y C. MySQL publicado en 3307. `compose config` válido; build y 1406 pruebas en verde. **A y C:** pongan su `Dockerfile` según `docker/README.md`. |
 | 07/12 | Nicolás | **Revalidación final de ePayco/ngrok y seguridad:** Nest (8182), `ms_security` (8181) y ngrok están activos; `PUBLIC_URL` coincide con el forwarding HTTPS a `localhost:8182`. Las rutas protegidas (`GET /api/partidos`, `/api/partidos/en-juego`, `/api/escenarios`) responden **401 sin token y con token inválido**. El POST vacío al webhook a través de ngrok respondió **400 de validación** sin confirmar ningún pago; se confirma reachability, no el checkout completo. `.env`: `SEGURIDAD_HABILITADA=true`, sandbox ePayco activo, límites de apuestas, `FRONTEND_URL` y `PUBLIC_URL` configurados. **Pendiente:** recorrido completo con compra y notificación de ePayco usando el checkout real de sandbox. |
 | 07/12 | Nicolás | **Revisión de integración y validación anidada:** `app.module.ts` ya registra `AficionadoModule`, `ChatModule` y `SeguimientoModule`; no se modificó el frontend. Se corrigió el `exceptionFactory` global para recorrer recursivamente errores `children` de `class-validator` y devolver campos anidados como `posiciones.0.tipo`, manteniendo el contrato `{ campo: mensaje }`. **Permisos GC-09 en `ms_security` (excepción autorizada a ACUERDOS):** el Seeder crea `ADMINISTRADOR DEPORTIVO` y `USUARIO INICIAL`, asigna las cuatro rutas pedidas al primero, `GET en-juego` y `GET pizarra` al segundo, y `UserService.create` asigna automáticamente `USUARIO INICIAL`. `ADMIN` conserva acceso a las cuatro rutas. **Validación:** backend Nest: build, lint dirigido y suite completa (**90 suites / 1.406 pruebas**) OK; `ms_security`: suite Maven completa OK, incluidas las pruebas del Seeder y de creación de usuarios. La prueba de contexto de Spring ejecutó el Seeder contra MySQL local. **Configuración local actualizada:** `SEGURIDAD_HABILITADA=true` para que el guard consulte `ms_security`; falta reiniciar Nest para cargarlo. `NotificacionModule` está activo y la clave de correo está configurada. En `.env` se dejó `EPAYCO_TEST=true` para sandbox; falta `PUBLIC_URL`/ngrok, por lo que el webhook ePayco público aún no se certifica. |
